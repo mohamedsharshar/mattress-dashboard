@@ -102,12 +102,23 @@ class AuditObserver
     private function clean(
         array $values
     ): array {
-        return Arr::except(
+        $filtered = Arr::except(
             $values,
             [
                 'created_at',
                 'updated_at',
+                'password',
+                'remember_token',
             ]
+        );
+
+        return array_filter(
+            $filtered,
+            static fn (mixed $value, int|string $key): bool => !str_starts_with(
+                (string) $key,
+                'two_factor_'
+            ),
+            ARRAY_FILTER_USE_BOTH
         );
     }
 }

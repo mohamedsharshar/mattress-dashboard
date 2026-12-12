@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Inventory\InventoryUiController;
 use App\Http\Middleware\EnsureInventoryPermission;
+use App\Livewire\Inventory\Users\UsersIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([
@@ -140,4 +141,11 @@ Route::middleware([
                 . ':warehouses.view'
             )
             ->name('movements');
+
+        Route::livewire('users', UsersIndex::class)
+            ->middleware(
+                EnsureInventoryPermission::class
+                . ':users.manage'
+            )
+            ->name('users');
     });

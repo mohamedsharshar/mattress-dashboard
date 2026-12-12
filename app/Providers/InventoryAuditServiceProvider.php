@@ -21,6 +21,7 @@ use App\Models\SalesReturnItem;
 use App\Models\StockTransfer;
 use App\Models\StockTransferItem;
 use App\Models\Supplier;
+use App\Models\User;
 use App\Models\Warehouse;
 use App\Observers\AuditObserver;
 use Illuminate\Support\ServiceProvider;
@@ -59,6 +60,8 @@ class InventoryAuditServiceProvider extends ServiceProvider
             PurchaseReturnItem::class,
 
             Payment::class,
+
+            User::class,
         ];
 
         foreach ($models as $model) {

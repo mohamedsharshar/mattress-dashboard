@@ -174,6 +174,21 @@
                         </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif
+
+                @if ($currentUser->hasInventoryPermission('users.manage'))
+                    <flux:sidebar.group
+                        heading="الإدارة"
+                        class="grid"
+                    >
+                        <flux:sidebar.item
+                            :href="route('manage.users')"
+                            :current="request()->routeIs('manage.users')"
+                            wire:navigate
+                        >
+                            المستخدمون
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />
