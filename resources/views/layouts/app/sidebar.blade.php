@@ -43,105 +43,137 @@
                     </flux:sidebar.item>
                 </flux:sidebar.group>
 
+                @php($currentUser = auth()->user())
+
                 <flux:sidebar.group
                     heading="المنتجات والمخزون"
                     class="grid"
                 >
-                    <flux:sidebar.item
-                        :href="route('manage.catalog')"
-                        :current="request()->routeIs('manage.catalog')"
-                        wire:navigate
-                    >
-                        المنتجات
-                    </flux:sidebar.item>
+                    @if ($currentUser->hasInventoryPermission('catalog.view'))
+                        <flux:sidebar.item
+                            :href="route('manage.catalog')"
+                            :current="request()->routeIs('manage.catalog')"
+                            wire:navigate
+                        >
+                            المنتجات
+                        </flux:sidebar.item>
+                    @endif
 
-                    <flux:sidebar.item
-                        :href="route('manage.stock')"
-                        :current="request()->routeIs('manage.stock')"
-                        wire:navigate
-                    >
-                        المخزون الحالي
-                    </flux:sidebar.item>
+                    @if ($currentUser->hasInventoryPermission('warehouses.view'))
+                        <flux:sidebar.item
+                            :href="route('manage.stock')"
+                            :current="request()->routeIs('manage.stock')"
+                            wire:navigate
+                        >
+                            المخزون الحالي
+                        </flux:sidebar.item>
 
-                    <flux:sidebar.item
-                        :href="route('manage.warehouses')"
-                        :current="request()->routeIs('manage.warehouses')"
-                        wire:navigate
-                    >
-                        المخازن
-                    </flux:sidebar.item>
+                        <flux:sidebar.item
+                            :href="route('manage.warehouses')"
+                            :current="request()->routeIs('manage.warehouses')"
+                            wire:navigate
+                        >
+                            المخازن
+                        </flux:sidebar.item>
+                    @endif
                 </flux:sidebar.group>
 
-                <flux:sidebar.group
-                    heading="العمليات"
-                    class="grid"
-                >
-                    <flux:sidebar.item
-                        :href="route('manage.purchases')"
-                        :current="request()->routeIs('manage.purchases')"
-                        wire:navigate
+                @if (
+                    $currentUser->hasInventoryPermission('purchases.view')
+                    || $currentUser->hasInventoryPermission('sales.view')
+                    || $currentUser->hasInventoryPermission('transfers.view')
+                    || $currentUser->hasInventoryPermission('counts.view')
+                )
+                    <flux:sidebar.group
+                        heading="العمليات"
+                        class="grid"
                     >
-                        المشتريات
-                    </flux:sidebar.item>
+                        @if ($currentUser->hasInventoryPermission('purchases.view'))
+                            <flux:sidebar.item
+                                :href="route('manage.purchases')"
+                                :current="request()->routeIs('manage.purchases')"
+                                wire:navigate
+                            >
+                                المشتريات
+                            </flux:sidebar.item>
+                        @endif
 
-                    <flux:sidebar.item
-                        :href="route('manage.sales')"
-                        :current="request()->routeIs('manage.sales')"
-                        wire:navigate
-                    >
-                        المبيعات
-                    </flux:sidebar.item>
+                        @if ($currentUser->hasInventoryPermission('sales.view'))
+                            <flux:sidebar.item
+                                :href="route('manage.sales')"
+                                :current="request()->routeIs('manage.sales')"
+                                wire:navigate
+                            >
+                                المبيعات
+                            </flux:sidebar.item>
+                        @endif
 
-                    <flux:sidebar.item
-                        :href="route('manage.transfers')"
-                        :current="request()->routeIs('manage.transfers')"
-                        wire:navigate
-                    >
-                        تحويلات المخازن
-                    </flux:sidebar.item>
+                        @if ($currentUser->hasInventoryPermission('transfers.view'))
+                            <flux:sidebar.item
+                                :href="route('manage.transfers')"
+                                :current="request()->routeIs('manage.transfers')"
+                                wire:navigate
+                            >
+                                تحويلات المخازن
+                            </flux:sidebar.item>
+                        @endif
 
-                    <flux:sidebar.item
-                        :href="route('manage.counts')"
-                        :current="request()->routeIs('manage.counts')"
-                        wire:navigate
-                    >
-                        الجرد
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
+                        @if ($currentUser->hasInventoryPermission('counts.view'))
+                            <flux:sidebar.item
+                                :href="route('manage.counts')"
+                                :current="request()->routeIs('manage.counts')"
+                                wire:navigate
+                            >
+                                الجرد
+                            </flux:sidebar.item>
+                        @endif
+                    </flux:sidebar.group>
+                @endif
 
-                <flux:sidebar.group
-                    heading="الحسابات"
-                    class="grid"
-                >
-                    <flux:sidebar.item
-                        :href="route('manage.suppliers')"
-                        :current="request()->routeIs('manage.suppliers')"
-                        wire:navigate
+                @if (
+                    $currentUser->hasInventoryPermission('suppliers.view')
+                    || $currentUser->hasInventoryPermission('customers.view')
+                )
+                    <flux:sidebar.group
+                        heading="الحسابات"
+                        class="grid"
                     >
-                        الموردون
-                    </flux:sidebar.item>
+                        @if ($currentUser->hasInventoryPermission('suppliers.view'))
+                            <flux:sidebar.item
+                                :href="route('manage.suppliers')"
+                                :current="request()->routeIs('manage.suppliers')"
+                                wire:navigate
+                            >
+                                الموردون
+                            </flux:sidebar.item>
+                        @endif
 
-                    <flux:sidebar.item
-                        :href="route('manage.customers')"
-                        :current="request()->routeIs('manage.customers')"
-                        wire:navigate
-                    >
-                        العملاء
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
+                        @if ($currentUser->hasInventoryPermission('customers.view'))
+                            <flux:sidebar.item
+                                :href="route('manage.customers')"
+                                :current="request()->routeIs('manage.customers')"
+                                wire:navigate
+                            >
+                                العملاء
+                            </flux:sidebar.item>
+                        @endif
+                    </flux:sidebar.group>
+                @endif
 
-                <flux:sidebar.group
-                    heading="التقارير"
-                    class="grid"
-                >
-                    <flux:sidebar.item
-                        :href="route('manage.movements')"
-                        :current="request()->routeIs('manage.movements')"
-                        wire:navigate
+                @if ($currentUser->hasInventoryPermission('warehouses.view'))
+                    <flux:sidebar.group
+                        heading="التقارير"
+                        class="grid"
                     >
-                        حركات المخزون
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
+                        <flux:sidebar.item
+                            :href="route('manage.movements')"
+                            :current="request()->routeIs('manage.movements')"
+                            wire:navigate
+                        >
+                            حركات المخزون
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />

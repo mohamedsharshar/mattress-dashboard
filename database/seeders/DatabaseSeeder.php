@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -12,14 +14,27 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        $isLocalOrTesting = app()->environment(['local', 'testing']);
+
+        $adminEmail = env('ADMIN_EMAIL') ?: ($isLocalOrTesting ? 'test@example.com' : null);
+        $adminPassword = env('ADMIN_PASSWORD') ?: ($isLocalOrTesting ? 'password' : null);
+        $adminName = env('ADMIN_NAME') ?: 'Admin User';
+
+        if (! $adminEmail || ! $adminPassword) {
+            throw new RuntimeException(
+                'ADMIN_EMAIL and ADMIN_PASSWORD must be set when seeding outside local/testing environments.'
+            );
+        }
+
         User::updateOrCreate(
             [
-                'email' => 'test@example.com',
+                'email' => $adminEmail,
             ],
             [
-                'name' => 'Test User',
-                'password' => bcrypt('password'),
+                'name' => $adminName,
+                'password' => Hash::make($adminPassword),
                 'role' => 'admin',
+                'is_active' => true,
             ]
         );
 

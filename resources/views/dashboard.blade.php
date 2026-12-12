@@ -56,135 +56,145 @@
                 </p>
             </div>
 
-            <div
-                class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
-            >
-                <p class="text-sm text-zinc-500">
-                    إجمالي المخزون
-                </p>
-
-                <p
-                    class="mt-3 text-3xl font-bold text-zinc-950 dark:text-white"
+            @if ($canViewWarehouses)
+                <div
+                    class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
                 >
-                    {{ number_format($stats['stock_quantity'], 0) }}
-                </p>
+                    <p class="text-sm text-zinc-500">
+                        إجمالي المخزون
+                    </p>
 
-                <p
-                    class="mt-2 text-xs text-zinc-400"
+                    <p
+                        class="mt-3 text-3xl font-bold text-zinc-950 dark:text-white"
+                    >
+                        {{ number_format($stats['stock_quantity'], 0) }}
+                    </p>
+
+                    <p
+                        class="mt-2 text-xs text-zinc-400"
+                    >
+                        محجوز:
+                        {{ number_format($stats['reserved_quantity'], 0) }}
+                    </p>
+                </div>
+
+                <div
+                    class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
                 >
-                    محجوز:
-                    {{ number_format($stats['reserved_quantity'], 0) }}
-                </p>
-            </div>
+                    <p class="text-sm text-zinc-500">
+                        قيمة المخزون
+                    </p>
 
-            <div
-                class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
-            >
-                <p class="text-sm text-zinc-500">
-                    قيمة المخزون
-                </p>
+                    <p
+                        class="mt-3 text-3xl font-bold text-zinc-950 dark:text-white"
+                    >
+                        {{ number_format($stats['inventory_value'], 0) }}
+                    </p>
 
-                <p
-                    class="mt-3 text-3xl font-bold text-zinc-950 dark:text-white"
+                    <p
+                        class="mt-2 text-xs text-zinc-400"
+                    >
+                        جنيه مصري
+                    </p>
+                </div>
+
+                <div
+                    class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
                 >
-                    {{ number_format($stats['inventory_value'], 0) }}
-                </p>
+                    <p class="text-sm text-zinc-500">
+                        المخازن
+                    </p>
 
-                <p
-                    class="mt-2 text-xs text-zinc-400"
-                >
-                    جنيه مصري
-                </p>
-            </div>
+                    <p
+                        class="mt-3 text-3xl font-bold text-zinc-950 dark:text-white"
+                    >
+                        {{ number_format($stats['warehouses']) }}
+                    </p>
 
-            <div
-                class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
-            >
-                <p class="text-sm text-zinc-500">
-                    المخازن
-                </p>
-
-                <p
-                    class="mt-3 text-3xl font-bold text-zinc-950 dark:text-white"
-                >
-                    {{ number_format($stats['warehouses']) }}
-                </p>
-
-                <p
-                    class="mt-2 text-xs text-zinc-400"
-                >
-                    مخازن نشطة
-                </p>
-            </div>
+                    <p
+                        class="mt-2 text-xs text-zinc-400"
+                    >
+                        مخازن نشطة
+                    </p>
+                </div>
+            @endif
         </div>
 
-        <div
-            class="grid gap-4 lg:grid-cols-2"
-        >
+        @if ($canViewSales || $canViewPurchases)
             <div
-                class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
+                class="grid gap-4 lg:grid-cols-2"
             >
-                <div
-                    class="flex items-center justify-between"
-                >
-                    <div>
-                        <p
-                            class="text-sm text-zinc-500"
-                        >
-                            مبيعات اليوم
-                        </p>
-
-                        <p
-                            class="mt-2 text-2xl font-bold text-zinc-950 dark:text-white"
-                        >
-                            {{ number_format($stats['today_sales'], 2) }}
-                            ج.م
-                        </p>
-                    </div>
-
-                    <a
-                        href="{{ route('manage.sales') }}"
-                        class="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                @if ($canViewSales)
+                    <div
+                        class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
                     >
-                        عرض المبيعات ←
-                    </a>
-                </div>
-            </div>
+                        <div
+                            class="flex items-center justify-between"
+                        >
+                            <div>
+                                <p
+                                    class="text-sm text-zinc-500"
+                                >
+                                    مبيعات اليوم
+                                </p>
 
+                                <p
+                                    class="mt-2 text-2xl font-bold text-zinc-950 dark:text-white"
+                                >
+                                    {{ number_format($stats['today_sales'], 2) }}
+                                    ج.م
+                                </p>
+                            </div>
+
+                            <a
+                                href="{{ route('manage.sales') }}"
+                                class="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                            >
+                                عرض المبيعات ←
+                            </a>
+                        </div>
+                    </div>
+                @endif
+
+                @if ($canViewPurchases)
+                    <div
+                        class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
+                    >
+                        <div
+                            class="flex items-center justify-between"
+                        >
+                            <div>
+                                <p
+                                    class="text-sm text-zinc-500"
+                                >
+                                    مشتريات اليوم
+                                </p>
+
+                                <p
+                                    class="mt-2 text-2xl font-bold text-zinc-950 dark:text-white"
+                                >
+                                    {{ number_format($stats['today_purchases'], 2) }}
+                                    ج.م
+                                </p>
+                            </div>
+
+                            <a
+                                href="{{ route('manage.purchases') }}"
+                                class="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                            >
+                                عرض المشتريات ←
+                            </a>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @endif
+
+        @if ($canViewWarehouses || $canViewSales)
             <div
-                class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
+                class="grid gap-6 {{ $canViewWarehouses && $canViewSales ? 'xl:grid-cols-[1.35fr_1fr]' : '' }}"
             >
-                <div
-                    class="flex items-center justify-between"
-                >
-                    <div>
-                        <p
-                            class="text-sm text-zinc-500"
-                        >
-                            مشتريات اليوم
-                        </p>
-
-                        <p
-                            class="mt-2 text-2xl font-bold text-zinc-950 dark:text-white"
-                        >
-                            {{ number_format($stats['today_purchases'], 2) }}
-                            ج.م
-                        </p>
-                    </div>
-
-                    <a
-                        href="{{ route('manage.purchases') }}"
-                        class="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
-                    >
-                        عرض المشتريات ←
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div
-            class="grid gap-6 xl:grid-cols-[1.35fr_1fr]"
-        >
+                @if ($canViewWarehouses)
             <div
                 class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
             >
@@ -300,74 +310,78 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+                </div>
+                @endif
 
-            <div
-                class="rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
-            >
-                <div
-                    class="border-b border-zinc-200 px-5 py-4 dark:border-zinc-700"
-                >
-                    <h2
-                        class="font-bold text-zinc-950 dark:text-white"
+                @if ($canViewSales)
+                    <div
+                        class="rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
                     >
-                        آخر المبيعات
-                    </h2>
-                </div>
-
-                <div
-                    class="divide-y divide-zinc-100 dark:divide-zinc-800"
-                >
-                    @forelse ($recentSales as $sale)
                         <div
-                            class="flex items-center justify-between gap-4 px-5 py-4"
+                            class="border-b border-zinc-200 px-5 py-4 dark:border-zinc-700"
                         >
-                            <div>
-                                <p
-                                    class="font-medium text-zinc-900 dark:text-zinc-100"
-                                >
-                                    {{ $sale->sale_number }}
-                                </p>
-
-                                <p
-                                    class="mt-1 text-xs text-zinc-500"
-                                >
-                                    {{
-                                        $sale->customer?->name
-                                        ?? 'عميل نقدي'
-                                    }}
-                                </p>
-                            </div>
-
-                            <div class="text-left">
-                                <p
-                                    class="font-semibold text-zinc-900 dark:text-zinc-100"
-                                >
-                                    {{
-                                        number_format(
-                                            (float) $sale->total_amount,
-                                            2
-                                        )
-                                    }}
-                                </p>
-
-                                <p
-                                    class="mt-1 text-xs text-zinc-500"
-                                >
-                                    {{ $sale->status }}
-                                </p>
-                            </div>
+                            <h2
+                                class="font-bold text-zinc-950 dark:text-white"
+                            >
+                                آخر المبيعات
+                            </h2>
                         </div>
-                    @empty
+
                         <div
-                            class="px-5 py-12 text-center text-sm text-zinc-500"
+                            class="divide-y divide-zinc-100 dark:divide-zinc-800"
                         >
-                            لا توجد مبيعات بعد.
+                            @forelse ($recentSales as $sale)
+                                <div
+                                    class="flex items-center justify-between gap-4 px-5 py-4"
+                                >
+                                    <div>
+                                        <p
+                                            class="font-medium text-zinc-900 dark:text-zinc-100"
+                                        >
+                                            {{ $sale->sale_number }}
+                                        </p>
+
+                                        <p
+                                            class="mt-1 text-xs text-zinc-500"
+                                        >
+                                            {{
+                                                $sale->customer?->name
+                                                ?? 'عميل نقدي'
+                                            }}
+                                        </p>
+                                    </div>
+
+                                    <div class="text-left">
+                                        <p
+                                            class="font-semibold text-zinc-900 dark:text-zinc-100"
+                                        >
+                                            {{
+                                                number_format(
+                                                    (float) $sale->total_amount,
+                                                    2
+                                                )
+                                            }}
+                                        </p>
+
+                                        <p
+                                            class="mt-1 text-xs text-zinc-500"
+                                        >
+                                            {{ $sale->status }}
+                                        </p>
+                                    </div>
+                                </div>
+                            @empty
+                                <div
+                                    class="px-5 py-12 text-center text-sm text-zinc-500"
+                                >
+                                    لا توجد مبيعات بعد.
+                                </div>
+                            @endforelse
                         </div>
-                    @endforelse
-                </div>
+                    </div>
+                @endif
             </div>
-        </div>
+        @endif
 
         @if ($lowStock->isNotEmpty())
             <div

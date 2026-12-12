@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', [\App\Http\Controllers\Inventory\DashboardController::class, 'index'])
         ->middleware(\App\Http\Middleware\EnsureInventoryPermission::class . ':catalog.view')
         ->name('dashboard');

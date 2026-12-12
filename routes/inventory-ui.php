@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware([
     'auth',
-    'verified',
 ])
     ->prefix('manage')
     ->name('manage.')

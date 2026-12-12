@@ -92,18 +92,6 @@ return [
             'catalog.view',
 
             'warehouses.view',
-
-            'suppliers.view',
-
-            'customers.view',
-
-            'purchases.view',
-
-            'sales.view',
-
-            'transfers.view',
-
-            'counts.view',
         ],
     ],
 

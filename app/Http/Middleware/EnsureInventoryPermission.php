@@ -37,34 +37,8 @@ class EnsureInventoryPermission
             'Inventory permission is not configured.'
         );
 
-        $roles = config(
-            'inventory_permissions.roles',
-            []
-        );
-
-        $role =
-            $user->role
-            ?? 'viewer';
-
-        $permissions =
-            $roles[$role]
-            ?? [];
-
-        $allowed =
-            in_array(
-                '*',
-                $permissions,
-                true
-            )
-            ||
-            in_array(
-                $permission,
-                $permissions,
-                true
-            );
-
         abort_unless(
-            $allowed,
+            $user->hasInventoryPermission($permission),
             403,
             'You do not have permission to perform this action.'
         );

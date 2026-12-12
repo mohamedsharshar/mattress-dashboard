@@ -22,10 +22,12 @@ use Illuminate\Support\Str;
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
+ * @property string|null $role
+ * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'email', 'password', 'role', 'is_active'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -42,7 +44,21 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Determine whether the user has the given inventory permission.
+     */
+    public function hasInventoryPermission(string $permission): bool
+    {
+        $roles = config('inventory_permissions.roles', []);
+        $role = $this->role ?? 'viewer';
+        $permissions = $roles[$role] ?? [];
+
+        return in_array('*', $permissions, true)
+            || in_array($permission, $permissions, true);
     }
 
     /**
