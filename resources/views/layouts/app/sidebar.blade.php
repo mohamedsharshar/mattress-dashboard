@@ -29,10 +29,11 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group
-                    heading="الرئيسية"
-                    class="grid"
-                >
+                <flux:sidebar.group class="grid">
+                    <div class="px-3 pb-1 pt-2 text-[11px] font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                        الرئيسية
+                    </div>
+
                     <flux:sidebar.item
                         icon="home"
                         :href="route('dashboard')"
@@ -45,14 +46,16 @@
 
                 @php($currentUser = auth()->user())
 
-                <flux:sidebar.group
-                    heading="المنتجات والمخزون"
-                    class="grid"
-                >
+                <flux:sidebar.group class="grid">
+                    <div class="px-3 pb-1 pt-3 text-[11px] font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                        المنتجات والمخزون
+                    </div>
+
                     @if ($currentUser->hasInventoryPermission('catalog.view'))
                         <flux:sidebar.item
+                            icon="squares-2x2"
                             :href="route('manage.catalog')"
-                            :current="request()->routeIs('manage.catalog')"
+                            :current="request()->routeIs('manage.catalog*')"
                             wire:navigate
                         >
                             المنتجات
@@ -61,6 +64,7 @@
 
                     @if ($currentUser->hasInventoryPermission('warehouses.view'))
                         <flux:sidebar.item
+                            icon="cube"
                             :href="route('manage.stock')"
                             :current="request()->routeIs('manage.stock')"
                             wire:navigate
@@ -69,6 +73,7 @@
                         </flux:sidebar.item>
 
                         <flux:sidebar.item
+                            icon="building-storefront"
                             :href="route('manage.warehouses')"
                             :current="request()->routeIs('manage.warehouses')"
                             wire:navigate
@@ -84,12 +89,14 @@
                     || $currentUser->hasInventoryPermission('transfers.view')
                     || $currentUser->hasInventoryPermission('counts.view')
                 )
-                    <flux:sidebar.group
-                        heading="العمليات"
-                        class="grid"
-                    >
+                    <flux:sidebar.group class="grid">
+                        <div class="px-3 pb-1 pt-3 text-[11px] font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                            العمليات
+                        </div>
+
                         @if ($currentUser->hasInventoryPermission('purchases.view'))
                             <flux:sidebar.item
+                                icon="shopping-bag"
                                 :href="route('manage.purchases')"
                                 :current="request()->routeIs('manage.purchases')"
                                 wire:navigate
@@ -100,6 +107,7 @@
 
                         @if ($currentUser->hasInventoryPermission('sales.view'))
                             <flux:sidebar.item
+                                icon="banknotes"
                                 :href="route('manage.sales')"
                                 :current="request()->routeIs('manage.sales')"
                                 wire:navigate
@@ -110,6 +118,7 @@
 
                         @if ($currentUser->hasInventoryPermission('transfers.view'))
                             <flux:sidebar.item
+                                icon="arrows-right-left"
                                 :href="route('manage.transfers')"
                                 :current="request()->routeIs('manage.transfers')"
                                 wire:navigate
@@ -120,6 +129,7 @@
 
                         @if ($currentUser->hasInventoryPermission('counts.view'))
                             <flux:sidebar.item
+                                icon="clipboard-document-check"
                                 :href="route('manage.counts')"
                                 :current="request()->routeIs('manage.counts')"
                                 wire:navigate
@@ -134,12 +144,14 @@
                     $currentUser->hasInventoryPermission('suppliers.view')
                     || $currentUser->hasInventoryPermission('customers.view')
                 )
-                    <flux:sidebar.group
-                        heading="الحسابات"
-                        class="grid"
-                    >
+                    <flux:sidebar.group class="grid">
+                        <div class="px-3 pb-1 pt-3 text-[11px] font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                            الحسابات
+                        </div>
+
                         @if ($currentUser->hasInventoryPermission('suppliers.view'))
                             <flux:sidebar.item
+                                icon="truck"
                                 :href="route('manage.suppliers')"
                                 :current="request()->routeIs('manage.suppliers')"
                                 wire:navigate
@@ -150,6 +162,7 @@
 
                         @if ($currentUser->hasInventoryPermission('customers.view'))
                             <flux:sidebar.item
+                                icon="user-group"
                                 :href="route('manage.customers')"
                                 :current="request()->routeIs('manage.customers')"
                                 wire:navigate
@@ -161,11 +174,13 @@
                 @endif
 
                 @if ($currentUser->hasInventoryPermission('warehouses.view'))
-                    <flux:sidebar.group
-                        heading="التقارير"
-                        class="grid"
-                    >
+                    <flux:sidebar.group class="grid">
+                        <div class="px-3 pb-1 pt-3 text-[11px] font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                            التقارير
+                        </div>
+
                         <flux:sidebar.item
+                            icon="document-chart-bar"
                             :href="route('manage.movements')"
                             :current="request()->routeIs('manage.movements')"
                             wire:navigate
@@ -176,11 +191,13 @@
                 @endif
 
                 @if ($currentUser->hasInventoryPermission('users.manage'))
-                    <flux:sidebar.group
-                        heading="الإدارة"
-                        class="grid"
-                    >
+                    <flux:sidebar.group class="grid">
+                        <div class="px-3 pb-1 pt-3 text-[11px] font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                            الإدارة
+                        </div>
+
                         <flux:sidebar.item
+                            icon="users"
                             :href="route('manage.users')"
                             :current="request()->routeIs('manage.users')"
                             wire:navigate

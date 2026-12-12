@@ -62,14 +62,32 @@ class CatalogController extends Controller
         ]);
     }
 
-    public function show(Product $product): JsonResponse
+    public function show(Request $request, Product $product): JsonResponse
     {
-        $product->load([
+        $relations = [
             'brand',
             'category',
-            'variants.skus.warehouseStocks.warehouse',
+            'variants.skus' => fn ($query) => $query
+                ->reorder('width_cm')
+                ->orderBy('length_cm'),
             'variants.skus.priceListPrices.priceList',
-        ]);
+        ];
+
+        if ($request->user()?->hasInventoryPermission('warehouses.view')) {
+            $relations['variants.skus.warehouseStocks'] = fn ($query) => $query
+                ->select([
+                    'id',
+                    'warehouse_id',
+                    'product_sku_id',
+                    'quantity',
+                    'reserved_quantity',
+                    'minimum_stock',
+                    'last_movement_at',
+                ])
+                ->with('warehouse');
+        }
+
+        $product->load($relations);
 
         return response()->json([
             'data' => $product,

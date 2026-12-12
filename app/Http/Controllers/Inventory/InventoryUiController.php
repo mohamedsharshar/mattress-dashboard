@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Inventory;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\InventoryCount;
-use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\StockMovement;
@@ -18,99 +17,6 @@ use Illuminate\View\View;
 
 class InventoryUiController extends Controller
 {
-    public function catalog(
-        Request $request
-    ): View {
-        $query = Product::query()
-            ->with([
-                'brand',
-                'category',
-                'variants.skus',
-            ]);
-
-        if ($request->filled('search')) {
-            $search =
-                $request->string('search')
-                    ->toString();
-
-            $query->where(
-                function ($q) use ($search) {
-                    $q->where(
-                        'name',
-                        'like',
-                        "%{$search}%"
-                    )
-                    ->orWhereHas(
-                        'brand',
-                        function ($brand) use ($search) {
-                            $brand->where(
-                                'name',
-                                'like',
-                                "%{$search}%"
-                            )
-                            ->orWhere(
-                                'name_en',
-                                'like',
-                                "%{$search}%"
-                            );
-                        }
-                    )
-                    ->orWhereHas(
-                        'variants.skus',
-                        fn ($sku) =>
-                            $sku->where(
-                                'sku',
-                                'like',
-                                "%{$search}%"
-                            )
-                    );
-                }
-            );
-        }
-
-        $items =
-            $query
-                ->orderBy('name')
-                ->paginate(20)
-                ->through(
-                    fn (Product $product) => [
-                        $product->name,
-
-                        $product->brand?->name
-                            ?? '-',
-
-                        $product->category?->name
-                            ?? '-',
-
-                        $product->variants->count(),
-
-                        $product->variants->sum(
-                            fn ($variant) =>
-                                $variant->skus->count()
-                        ),
-
-                        $product->is_active
-                            ? 'نشط'
-                            : 'غير نشط',
-                    ]
-                );
-
-        return $this->table(
-            title: 'المنتجات',
-            description:
-                'الكتالوج الرئيسي للمنتجات والموديلات والمقاسات.',
-            headers: [
-                'المنتج',
-                'العلامة التجارية',
-                'التصنيف',
-                'الموديلات',
-                'SKUs',
-                'الحالة',
-            ],
-            items: $items,
-        );
-    }
-
     public function stock(
         Request $request
     ): View {
