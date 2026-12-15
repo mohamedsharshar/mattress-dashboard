@@ -186,6 +186,9 @@ class BedJanssenPillowsSeeder extends Seeder
     |--------------------------------------------------------------------------
     */
 
+    /**
+     * @param  array<string, int|float>  $prices
+     */
     private function seedPrices(
         ProductLine $productLine,
         array $prices,

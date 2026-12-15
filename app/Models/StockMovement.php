@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class StockMovement extends Model
 {
@@ -17,22 +19,24 @@ class StockMovement extends Model
         'reference_type',
         'reference_id',
         'occurred_at',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'quantity_change' => 'decimal:3',
         'balance_after' => 'decimal:3',
         'unit_cost' => 'decimal:2',
-        'occurred_at' => 'datetime'
+        'occurred_at' => 'datetime',
     ];
 
-    public function warehouse()
+    /** @return BelongsTo<Warehouse, $this> */
+    public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);
     }
 
-    public function sku()
+    /** @return BelongsTo<ProductSku, $this> */
+    public function sku(): BelongsTo
     {
         return $this->belongsTo(
             ProductSku::class,
@@ -40,12 +44,14 @@ class StockMovement extends Model
         );
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function reference()
+    /** @return MorphTo<Model, $this> */
+    public function reference(): MorphTo
     {
         return $this->morphTo();
     }

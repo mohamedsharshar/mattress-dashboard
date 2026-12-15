@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PurchaseReturnItem extends Model
 {
@@ -13,26 +14,29 @@ class PurchaseReturnItem extends Model
         'quantity',
         'unit_cost',
         'line_total',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'quantity' => 'decimal:3',
         'unit_cost' => 'decimal:2',
-        'line_total' => 'decimal:2'
+        'line_total' => 'decimal:2',
     ];
 
-    public function purchaseReturn()
+    /** @return BelongsTo<PurchaseReturn, $this> */
+    public function purchaseReturn(): BelongsTo
     {
         return $this->belongsTo(PurchaseReturn::class);
     }
 
-    public function purchaseItem()
+    /** @return BelongsTo<PurchaseItem, $this> */
+    public function purchaseItem(): BelongsTo
     {
         return $this->belongsTo(PurchaseItem::class);
     }
 
-    public function sku()
+    /** @return BelongsTo<ProductSku, $this> */
+    public function sku(): BelongsTo
     {
         return $this->belongsTo(
             ProductSku::class,

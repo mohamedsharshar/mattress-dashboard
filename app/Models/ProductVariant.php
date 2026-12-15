@@ -19,6 +19,7 @@ class ProductVariant extends Model
         'name',
         'thickness_cm',
         'specification',
+        'custom_meter_price',
         'description',
         'sort_order',
         'is_active',
@@ -32,6 +33,7 @@ class ProductVariant extends Model
 
     protected $casts = [
         'thickness_cm' => 'decimal:2',
+        'custom_meter_price' => 'decimal:2',
         'sort_order' => 'integer',
         'is_active' => 'boolean',
     ];
@@ -44,6 +46,8 @@ class ProductVariant extends Model
 
     /**
      * المنتج الأساسي.
+     *
+     * @return BelongsTo<Product, $this>
      */
     public function product(): BelongsTo
     {
@@ -53,17 +57,7 @@ class ProductVariant extends Model
     /**
      * الـ SKUs التابعة لهذا الـ Variant.
      *
-     * Example:
-     *
-     * Variant:
-     * Medical 30 CM 2S
-     *
-     * SKUs:
-     * 100*200
-     * 110*200
-     * 120*200
-     * ...
-     * 200*200
+     * @return HasMany<ProductSku, $this>
      */
     public function skus(): HasMany
     {

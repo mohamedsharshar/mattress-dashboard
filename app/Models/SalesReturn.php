@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class SalesReturn extends Model
 {
@@ -14,35 +17,40 @@ class SalesReturn extends Model
         'status',
         'return_date',
         'refund_total',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'return_date' => 'date',
-        'refund_total' => 'decimal:2'
+        'refund_total' => 'decimal:2',
     ];
 
-    public function sale()
+    /** @return BelongsTo<Sale, $this> */
+    public function sale(): BelongsTo
     {
         return $this->belongsTo(Sale::class);
     }
 
-    public function warehouse()
+    /** @return BelongsTo<Warehouse, $this> */
+    public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function items()
+    /** @return HasMany<SalesReturnItem, $this> */
+    public function items(): HasMany
     {
         return $this->hasMany(SalesReturnItem::class);
     }
 
-    public function payments()
+    /** @return MorphMany<Payment, $this> */
+    public function payments(): MorphMany
     {
         return $this->morphMany(
             Payment::class,

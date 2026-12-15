@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StockTransferItem extends Model
 {
@@ -11,15 +12,16 @@ class StockTransferItem extends Model
         'product_sku_id',
         'quantity',
         'received_quantity',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'quantity' => 'decimal:3',
-        'received_quantity' => 'decimal:3'
+        'received_quantity' => 'decimal:3',
     ];
 
-    public function transfer()
+    /** @return BelongsTo<StockTransfer, $this> */
+    public function transfer(): BelongsTo
     {
         return $this->belongsTo(
             StockTransfer::class,
@@ -27,7 +29,8 @@ class StockTransferItem extends Model
         );
     }
 
-    public function sku()
+    /** @return BelongsTo<ProductSku, $this> */
+    public function sku(): BelongsTo
     {
         return $this->belongsTo(
             ProductSku::class,

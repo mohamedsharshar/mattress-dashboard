@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Sale extends Model
 {
@@ -12,6 +15,9 @@ class Sale extends Model
         'warehouse_id',
         'user_id',
         'status',
+        'cancelled_at',
+        'cancellation_reason',
+        'cancelled_by',
         'sale_date',
         'completed_at',
         'subtotal',
@@ -19,40 +25,52 @@ class Sale extends Model
         'tax_amount',
         'total_amount',
         'paid_amount',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'sale_date' => 'date',
         'completed_at' => 'datetime',
+        'cancelled_at' => 'datetime',
         'subtotal' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'tax_amount' => 'decimal:2',
         'total_amount' => 'decimal:2',
-        'paid_amount' => 'decimal:2'
+        'paid_amount' => 'decimal:2',
     ];
 
-    public function customer()
+    /** @return BelongsTo<Customer, $this> */
+    public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
-    public function warehouse()
+    /** @return BelongsTo<Warehouse, $this> */
+    public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function items()
+    /** @return BelongsTo<User, $this> */
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    /** @return HasMany<SaleItem, $this> */
+    public function items(): HasMany
     {
         return $this->hasMany(SaleItem::class);
     }
 
-    public function payments()
+    /** @return MorphMany<Payment, $this> */
+    public function payments(): MorphMany
     {
         return $this->morphMany(
             Payment::class,
@@ -60,7 +78,8 @@ class Sale extends Model
         );
     }
 
-    public function returns()
+    /** @return HasMany<SalesReturn, $this> */
+    public function returns(): HasMany
     {
         return $this->hasMany(SalesReturn::class);
     }

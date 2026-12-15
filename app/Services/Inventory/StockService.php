@@ -4,6 +4,7 @@ namespace App\Services\Inventory;
 
 use App\Models\StockMovement;
 use App\Models\WarehouseStock;
+use App\Support\Money;
 use DomainException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -40,48 +41,41 @@ class StockService
                 $skuId
             );
 
-            $oldQuantity =
-                (float) $stock->quantity;
+            $oldQuantity = (float) $stock->quantity;
+            $oldAverage = Money::of($stock->average_cost);
+            $newQuantity = $oldQuantity + $quantity;
+            $newAverage = $oldAverage;
+            $unitMoney = $unitCost !== null ? Money::of($unitCost) : null;
 
-            $oldAverage =
-                (float) $stock->average_cost;
-
-            $newQuantity =
-                $oldQuantity + $quantity;
-
-            $newAverage =
-                $oldAverage;
-
-            if ($unitCost !== null) {
-                $newAverage = (
-                    ($oldQuantity * $oldAverage)
-                    +
-                    ($quantity * $unitCost)
-                ) / $newQuantity;
+            if ($unitMoney !== null) {
+                $newAverage = Money::weightedAverage(
+                    oldQty: $oldQuantity,
+                    oldAverage: $oldAverage,
+                    addedQty: $quantity,
+                    unitCost: $unitMoney,
+                    newQty: $newQuantity,
+                );
             }
 
             $stock->update([
-                'quantity' =>
-                    $newQuantity,
-
-                'average_cost' =>
-                    $newAverage,
-
-                'last_movement_at' =>
-                    now(),
+                'quantity' => $newQuantity,
+                'average_cost' => $newAverage->toDecimal(),
+                'last_movement_at' => now(),
             ]);
 
             $this->recordMovement(
                 stock: $stock,
                 quantityChange: $quantity,
                 movementType: $movementType,
-                unitCost: $unitCost,
+                unitCost: $unitMoney,
                 reference: $reference,
                 userId: $userId,
                 notes: $notes,
             );
 
-            return $stock->fresh();
+            $stock->refresh();
+
+            return $stock;
         });
     }
 
@@ -125,18 +119,13 @@ class StockService
                 );
             }
 
-            $movementCost =
-                $unitCost
-                ??
-                (float) $stock->average_cost;
+            $movementCost = $unitCost !== null
+                ? Money::of($unitCost)
+                : Money::of($stock->average_cost);
 
             $stock->update([
-                'quantity' =>
-                    (float) $stock->quantity
-                    - $quantity,
-
-                'last_movement_at' =>
-                    now(),
+                'quantity' => (float) $stock->quantity - $quantity,
+                'last_movement_at' => now(),
             ]);
 
             $this->recordMovement(
@@ -149,7 +138,9 @@ class StockService
                 notes: $notes,
             );
 
-            return $stock->fresh();
+            $stock->refresh();
+
+            return $stock;
         });
     }
 
@@ -190,12 +181,12 @@ class StockService
             }
 
             $stock->update([
-                'reserved_quantity' =>
-                    (float) $stock->reserved_quantity
-                    + $quantity,
+                'reserved_quantity' => (float) $stock->reserved_quantity + $quantity,
             ]);
 
-            return $stock->fresh();
+            $stock->refresh();
+
+            return $stock;
         });
     }
 
@@ -234,11 +225,12 @@ class StockService
             }
 
             $stock->update([
-                'reserved_quantity' =>
-                    $reserved - $quantity,
+                'reserved_quantity' => $reserved - $quantity,
             ]);
 
-            return $stock->fresh();
+            $stock->refresh();
+
+            return $stock;
         });
     }
 
@@ -289,22 +281,16 @@ class StockService
 
             if ($quantity > $physical) {
                 throw new DomainException(
-                    "Physical stock is insufficient."
+                    'Physical stock is insufficient.'
                 );
             }
 
-            $unitCost =
-                (float) $stock->average_cost;
+            $unitCost = Money::of($stock->average_cost);
 
             $stock->update([
-                'quantity' =>
-                    $physical - $quantity,
-
-                'reserved_quantity' =>
-                    $reserved - $quantity,
-
-                'last_movement_at' =>
-                    now(),
+                'quantity' => $physical - $quantity,
+                'reserved_quantity' => $reserved - $quantity,
+                'last_movement_at' => now(),
             ]);
 
             $this->recordMovement(
@@ -317,7 +303,9 @@ class StockService
                 notes: $notes,
             );
 
-            return $stock->fresh();
+            $stock->refresh();
+
+            return $stock;
         });
     }
 
@@ -381,49 +369,43 @@ class StockService
                 return $stock;
             }
 
-            $oldAverage =
-                (float) $stock->average_cost;
-
-            $newAverage =
-                $oldAverage;
+            $oldAverage = Money::of($stock->average_cost);
+            $newAverage = $oldAverage;
+            $unitMoney = $unitCost !== null ? Money::of($unitCost) : null;
 
             if (
                 $difference > 0
-                &&
-                $unitCost !== null
-                &&
-                $targetQuantity > 0
+                && $unitMoney !== null
+                && $targetQuantity > 0
             ) {
-                $newAverage = (
-                    ($oldQuantity * $oldAverage)
-                    +
-                    ($difference * $unitCost)
-                ) / $targetQuantity;
+                $newAverage = Money::weightedAverage(
+                    oldQty: $oldQuantity,
+                    oldAverage: $oldAverage,
+                    addedQty: $difference,
+                    unitCost: $unitMoney,
+                    newQty: $targetQuantity,
+                );
             }
 
             $stock->update([
-                'quantity' =>
-                    $targetQuantity,
-
-                'average_cost' =>
-                    $newAverage,
-
-                'last_movement_at' =>
-                    now(),
+                'quantity' => $targetQuantity,
+                'average_cost' => $newAverage->toDecimal(),
+                'last_movement_at' => now(),
             ]);
 
             $this->recordMovement(
                 stock: $stock,
                 quantityChange: $difference,
                 movementType: $movementType,
-                unitCost:
-                    $unitCost ?? $newAverage,
+                unitCost: $unitMoney ?? $newAverage,
                 reference: $reference,
                 userId: $userId,
                 notes: $notes,
             );
 
-            return $stock->fresh();
+            $stock->refresh();
+
+            return $stock;
         });
     }
 
@@ -444,6 +426,36 @@ class StockService
         });
     }
 
+    public function setMinimumStock(
+        int $warehouseId,
+        int $skuId,
+        float|int|string $minimumStock,
+    ): WarehouseStock {
+        $minimum = (float) $minimumStock;
+
+        if ($minimum < 0) {
+            throw new InvalidArgumentException(
+                'Minimum stock cannot be negative.'
+            );
+        }
+
+        return DB::transaction(function () use (
+            $warehouseId,
+            $skuId,
+            $minimum
+        ): WarehouseStock {
+            $stock = $this->lockedStock($warehouseId, $skuId);
+
+            $stock->update([
+                'minimum_stock' => $minimum,
+            ]);
+
+            $stock->refresh();
+
+            return $stock;
+        });
+    }
+
     public function availableQuantity(
         WarehouseStock $stock
     ): float {
@@ -459,11 +471,9 @@ class StockService
     ): WarehouseStock {
         WarehouseStock::firstOrCreate(
             [
-                'warehouse_id' =>
-                    $warehouseId,
+                'warehouse_id' => $warehouseId,
 
-                'product_sku_id' =>
-                    $skuId,
+                'product_sku_id' => $skuId,
             ],
             [
                 'quantity' => 0,
@@ -490,44 +500,29 @@ class StockService
         WarehouseStock $stock,
         float $quantityChange,
         string $movementType,
-        ?float $unitCost,
+        Money|float|null $unitCost,
         ?Model $reference,
         ?int $userId,
         ?string $notes,
     ): void {
+        $formattedCost = match (true) {
+            $unitCost instanceof Money => $unitCost->toDecimal(),
+            $unitCost !== null => Money::of($unitCost)->toDecimal(),
+            default => null,
+        };
+
         StockMovement::create([
-            'warehouse_id' =>
-                $stock->warehouse_id,
-
-            'product_sku_id' =>
-                $stock->product_sku_id,
-
-            'user_id' =>
-                $userId,
-
-            'movement_type' =>
-                $movementType,
-
-            'quantity_change' =>
-                $quantityChange,
-
-            'balance_after' =>
-                $stock->quantity,
-
-            'unit_cost' =>
-                $unitCost,
-
-            'reference_type' =>
-                $reference?->getMorphClass(),
-
-            'reference_id' =>
-                $reference?->getKey(),
-
-            'occurred_at' =>
-                now(),
-
-            'notes' =>
-                $notes,
+            'warehouse_id' => $stock->warehouse_id,
+            'product_sku_id' => $stock->product_sku_id,
+            'user_id' => $userId,
+            'movement_type' => $movementType,
+            'quantity_change' => $quantityChange,
+            'balance_after' => $stock->quantity,
+            'unit_cost' => $formattedCost,
+            'reference_type' => $reference?->getMorphClass(),
+            'reference_id' => $reference?->getKey(),
+            'occurred_at' => now(),
+            'notes' => $notes,
         ]);
     }
 

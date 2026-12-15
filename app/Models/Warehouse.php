@@ -3,7 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property-read int|null $stocks_count
+ * @property-read string|null $total_quantity
+ * @property-read string|null $reserved_quantity
+ */
 class Warehouse extends Model
 {
     protected $fillable = [
@@ -13,30 +19,34 @@ class Warehouse extends Model
         'address',
         'is_default',
         'is_active',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'is_default' => 'boolean',
-        'is_active' => 'boolean'
+        'is_active' => 'boolean',
     ];
 
-    public function stocks()
+    /** @return HasMany<WarehouseStock, $this> */
+    public function stocks(): HasMany
     {
         return $this->hasMany(WarehouseStock::class);
     }
 
-    public function purchases()
+    /** @return HasMany<Purchase, $this> */
+    public function purchases(): HasMany
     {
         return $this->hasMany(Purchase::class);
     }
 
-    public function sales()
+    /** @return HasMany<Sale, $this> */
+    public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);
     }
 
-    public function outgoingTransfers()
+    /** @return HasMany<StockTransfer, $this> */
+    public function outgoingTransfers(): HasMany
     {
         return $this->hasMany(
             StockTransfer::class,
@@ -44,7 +54,8 @@ class Warehouse extends Model
         );
     }
 
-    public function incomingTransfers()
+    /** @return HasMany<StockTransfer, $this> */
+    public function incomingTransfers(): HasMany
     {
         return $this->hasMany(
             StockTransfer::class,
@@ -52,22 +63,26 @@ class Warehouse extends Model
         );
     }
 
-    public function inventoryCounts()
+    /** @return HasMany<InventoryCount, $this> */
+    public function inventoryCounts(): HasMany
     {
         return $this->hasMany(InventoryCount::class);
     }
 
-    public function salesReturns()
+    /** @return HasMany<SalesReturn, $this> */
+    public function salesReturns(): HasMany
     {
         return $this->hasMany(SalesReturn::class);
     }
 
-    public function purchaseReturns()
+    /** @return HasMany<PurchaseReturn, $this> */
+    public function purchaseReturns(): HasMany
     {
         return $this->hasMany(PurchaseReturn::class);
     }
 
-    public function stockMovements()
+    /** @return HasMany<StockMovement, $this> */
+    public function stockMovements(): HasMany
     {
         return $this->hasMany(StockMovement::class);
     }

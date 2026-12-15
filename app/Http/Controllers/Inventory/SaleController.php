@@ -48,33 +48,24 @@ class SaleController extends Controller
                 );
 
             $sale = Sale::create([
-                'sale_number' =>
-                    $this->number(),
+                'sale_number' => $this->number(),
 
-                'customer_id' =>
-                    $data['customer_id']
+                'customer_id' => $data['customer_id']
                     ?? null,
 
-                'warehouse_id' =>
-                    $data['warehouse_id'],
+                'warehouse_id' => $data['warehouse_id'],
 
-                'user_id' =>
-                    $request->user()?->id,
+                'user_id' => $request->user()?->id,
 
-                'status' =>
-                    'draft',
+                'status' => 'draft',
 
-                'sale_date' =>
-                    $data['sale_date'],
+                'sale_date' => $data['sale_date'],
 
-                'discount_amount' =>
-                    $headerDiscount,
+                'discount_amount' => $headerDiscount,
 
-                'tax_amount' =>
-                    $headerTax,
+                'tax_amount' => $headerTax,
 
-                'notes' =>
-                    $data['notes']
+                'notes' => $data['notes']
                     ?? null,
             ]);
 
@@ -83,8 +74,7 @@ class SaleController extends Controller
             $itemTaxes = 0;
 
             foreach (
-                $data['items']
-                as $item
+                $data['items'] as $item
             ) {
                 $quantity =
                     (float) $item['quantity'];
@@ -116,26 +106,19 @@ class SaleController extends Controller
                     );
 
                 $sale->items()->create([
-                    'product_sku_id' =>
-                        $item['product_sku_id'],
+                    'product_sku_id' => $item['product_sku_id'],
 
-                    'quantity' =>
-                        $quantity,
+                    'quantity' => $quantity,
 
-                    'unit_price' =>
-                        $unitPrice,
+                    'unit_price' => $unitPrice,
 
-                    'discount_amount' =>
-                        $discount,
+                    'discount_amount' => $discount,
 
-                    'tax_amount' =>
-                        $tax,
+                    'tax_amount' => $tax,
 
-                    'line_total' =>
-                        $lineTotal,
+                    'line_total' => $lineTotal,
 
-                    'notes' =>
-                        $item['notes']
+                    'notes' => $item['notes']
                         ?? null,
                 ]);
 
@@ -145,26 +128,22 @@ class SaleController extends Controller
             }
 
             $sale->update([
-                'subtotal' =>
-                    $subtotal,
+                'subtotal' => $subtotal,
 
-                'discount_amount' =>
-                    $headerDiscount
+                'discount_amount' => $headerDiscount
                     + $itemDiscounts,
 
-                'tax_amount' =>
-                    $headerTax
+                'tax_amount' => $headerTax
                     + $itemTaxes,
 
-                'total_amount' =>
-                    max(
-                        0,
-                        $subtotal
-                        - $headerDiscount
-                        - $itemDiscounts
-                        + $headerTax
-                        + $itemTaxes
-                    ),
+                'total_amount' => max(
+                    0,
+                    $subtotal
+                    - $headerDiscount
+                    - $itemDiscounts
+                    + $headerTax
+                    + $itemTaxes
+                ),
             ]);
 
             return $sale;
@@ -245,9 +224,9 @@ class SaleController extends Controller
     private function number(): string
     {
         return 'SAL-'
-            . now()->format('YmdHis')
-            . '-'
-            . strtoupper(
+            .now()->format('YmdHis')
+            .'-'
+            .strtoupper(
                 Str::random(5)
             );
     }

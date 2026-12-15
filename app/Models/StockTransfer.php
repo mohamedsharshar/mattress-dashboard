@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class StockTransfer extends Model
 {
@@ -12,17 +14,22 @@ class StockTransfer extends Model
         'to_warehouse_id',
         'user_id',
         'status',
+        'cancelled_at',
+        'cancellation_reason',
+        'cancelled_by',
         'transferred_at',
         'received_at',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'transferred_at' => 'datetime',
-        'received_at' => 'datetime'
+        'received_at' => 'datetime',
+        'cancelled_at' => 'datetime',
     ];
 
-    public function fromWarehouse()
+    /** @return BelongsTo<Warehouse, $this> */
+    public function fromWarehouse(): BelongsTo
     {
         return $this->belongsTo(
             Warehouse::class,
@@ -30,7 +37,8 @@ class StockTransfer extends Model
         );
     }
 
-    public function toWarehouse()
+    /** @return BelongsTo<Warehouse, $this> */
+    public function toWarehouse(): BelongsTo
     {
         return $this->belongsTo(
             Warehouse::class,
@@ -38,12 +46,20 @@ class StockTransfer extends Model
         );
     }
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function items()
+    /** @return BelongsTo<User, $this> */
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    /** @return HasMany<StockTransferItem, $this> */
+    public function items(): HasMany
     {
         return $this->hasMany(StockTransferItem::class);
     }

@@ -2,9 +2,10 @@
 
 use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
+use App\Providers\InventoryAuditServiceProvider;
 
 return [
     AppServiceProvider::class,
     FortifyServiceProvider::class,
-    App\Providers\InventoryAuditServiceProvider::class,
+    InventoryAuditServiceProvider::class,
 ];

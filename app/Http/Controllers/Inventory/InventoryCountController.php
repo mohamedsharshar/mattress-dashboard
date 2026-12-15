@@ -30,26 +30,20 @@ class InventoryCountController extends Controller
             $data = $request->validated();
 
             $count = InventoryCount::create([
-                'count_number' =>
-                    'CNT-'
-                    . now()->format('YmdHis')
-                    . '-'
-                    . strtoupper(Str::random(5)),
+                'count_number' => 'CNT-'
+                    .now()->format('YmdHis')
+                    .'-'
+                    .strtoupper(Str::random(5)),
 
-                'warehouse_id' =>
-                    $data['warehouse_id'],
+                'warehouse_id' => $data['warehouse_id'],
 
-                'user_id' =>
-                    $request->user()?->id,
+                'user_id' => $request->user()?->id,
 
-                'status' =>
-                    'draft',
+                'status' => 'draft',
 
-                'started_at' =>
-                    now(),
+                'started_at' => now(),
 
-                'notes' =>
-                    $data['notes'] ?? null,
+                'notes' => $data['notes'] ?? null,
             ]);
 
             foreach ($data['items'] as $item) {
@@ -69,21 +63,16 @@ class InventoryCountController extends Controller
                     (float) $item['counted_quantity'];
 
                 $count->items()->create([
-                    'product_sku_id' =>
-                        $item['product_sku_id'],
+                    'product_sku_id' => $item['product_sku_id'],
 
-                    'system_quantity' =>
-                        $systemQuantity,
+                    'system_quantity' => $systemQuantity,
 
-                    'counted_quantity' =>
-                        $countedQuantity,
+                    'counted_quantity' => $countedQuantity,
 
-                    'difference_quantity' =>
-                        $countedQuantity
+                    'difference_quantity' => $countedQuantity
                         - $systemQuantity,
 
-                    'notes' =>
-                        $item['notes'] ?? null,
+                    'notes' => $item['notes'] ?? null,
                 ]);
             }
 

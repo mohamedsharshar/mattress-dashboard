@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PriceListSkuPrice extends Model
 {
@@ -10,19 +11,21 @@ class PriceListSkuPrice extends Model
         'price_list_id',
         'product_sku_id',
         'price',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
-        'price' => 'decimal:2'
+        'price' => 'decimal:2',
     ];
 
-    public function priceList()
+    /** @return BelongsTo<PriceList, $this> */
+    public function priceList(): BelongsTo
     {
         return $this->belongsTo(PriceList::class);
     }
 
-    public function sku()
+    /** @return BelongsTo<ProductSku, $this> */
+    public function sku(): BelongsTo
     {
         return $this->belongsTo(
             ProductSku::class,

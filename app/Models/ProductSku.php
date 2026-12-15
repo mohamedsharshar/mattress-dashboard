@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductSku extends Model
 {
@@ -15,17 +17,18 @@ class ProductSku extends Model
         'size_label',
         'notes',
         'sort_order',
-        'is_active'
+        'is_active',
     ];
 
     protected $casts = [
         'width_cm' => 'decimal:2',
         'length_cm' => 'decimal:2',
         'sort_order' => 'integer',
-        'is_active' => 'boolean'
+        'is_active' => 'boolean',
     ];
 
-    public function variant()
+    /** @return BelongsTo<ProductVariant, $this> */
+    public function variant(): BelongsTo
     {
         return $this->belongsTo(
             ProductVariant::class,
@@ -33,7 +36,8 @@ class ProductSku extends Model
         );
     }
 
-    public function warehouseStocks()
+    /** @return HasMany<WarehouseStock, $this> */
+    public function warehouseStocks(): HasMany
     {
         return $this->hasMany(
             WarehouseStock::class,
@@ -41,7 +45,8 @@ class ProductSku extends Model
         );
     }
 
-    public function stockMovements()
+    /** @return HasMany<StockMovement, $this> */
+    public function stockMovements(): HasMany
     {
         return $this->hasMany(
             StockMovement::class,
@@ -49,7 +54,8 @@ class ProductSku extends Model
         );
     }
 
-    public function purchaseItems()
+    /** @return HasMany<PurchaseItem, $this> */
+    public function purchaseItems(): HasMany
     {
         return $this->hasMany(
             PurchaseItem::class,
@@ -57,7 +63,8 @@ class ProductSku extends Model
         );
     }
 
-    public function saleItems()
+    /** @return HasMany<SaleItem, $this> */
+    public function saleItems(): HasMany
     {
         return $this->hasMany(
             SaleItem::class,
@@ -65,7 +72,8 @@ class ProductSku extends Model
         );
     }
 
-    public function transferItems()
+    /** @return HasMany<StockTransferItem, $this> */
+    public function transferItems(): HasMany
     {
         return $this->hasMany(
             StockTransferItem::class,
@@ -73,7 +81,8 @@ class ProductSku extends Model
         );
     }
 
-    public function inventoryCountItems()
+    /** @return HasMany<InventoryCountItem, $this> */
+    public function inventoryCountItems(): HasMany
     {
         return $this->hasMany(
             InventoryCountItem::class,
@@ -81,7 +90,8 @@ class ProductSku extends Model
         );
     }
 
-    public function salesReturnItems()
+    /** @return HasMany<SalesReturnItem, $this> */
+    public function salesReturnItems(): HasMany
     {
         return $this->hasMany(
             SalesReturnItem::class,
@@ -89,7 +99,8 @@ class ProductSku extends Model
         );
     }
 
-    public function purchaseReturnItems()
+    /** @return HasMany<PurchaseReturnItem, $this> */
+    public function purchaseReturnItems(): HasMany
     {
         return $this->hasMany(
             PurchaseReturnItem::class,
@@ -97,7 +108,8 @@ class ProductSku extends Model
         );
     }
 
-    public function priceListPrices()
+    /** @return HasMany<PriceListSkuPrice, $this> */
+    public function priceListPrices(): HasMany
     {
         return $this->hasMany(
             PriceListSkuPrice::class,

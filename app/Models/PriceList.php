@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PriceList extends Model
 {
@@ -14,33 +16,37 @@ class PriceList extends Model
         'round_addition_price',
         'quarter_addition_price',
         'notes',
-        'is_active'
+        'is_active',
     ];
 
     protected $casts = [
         'effective_date' => 'date',
         'round_addition_price' => 'decimal:2',
         'quarter_addition_price' => 'decimal:2',
-        'is_active' => 'boolean'
+        'is_active' => 'boolean',
     ];
 
-    public function brand()
+    /** @return BelongsTo<Brand, $this> */
+    public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
     }
 
-    public function category()
+    /** @return BelongsTo<Category, $this> */
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    public function productLines()
+    /** @return HasMany<ProductLine, $this> */
+    public function productLines(): HasMany
     {
         return $this->hasMany(ProductLine::class)
             ->orderBy('sort_order');
     }
 
-    public function skuPrices()
+    /** @return HasMany<PriceListSkuPrice, $this> */
+    public function skuPrices(): HasMany
     {
         return $this->hasMany(PriceListSkuPrice::class);
     }

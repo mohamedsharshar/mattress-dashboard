@@ -8,8 +8,8 @@ use App\Models\Purchase;
 use App\Models\PurchaseReturn;
 use App\Models\Sale;
 use App\Models\SalesReturn;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
+use InvalidArgumentException;
 
 class PaymentController extends Controller
 {
@@ -26,27 +26,20 @@ class PaymentController extends Controller
         $payment = $payable
             ->payments()
             ->create([
-                'direction' =>
-                    $data['direction'],
+                'direction' => $data['direction'],
 
-                'method' =>
-                    $data['method'],
+                'method' => $data['method'],
 
-                'amount' =>
-                    $data['amount'],
+                'amount' => $data['amount'],
 
-                'reference_number' =>
-                    $data['reference_number']
+                'reference_number' => $data['reference_number']
                     ?? null,
 
-                'paid_at' =>
-                    $data['paid_at'] ?? now(),
+                'paid_at' => $data['paid_at'] ?? now(),
 
-                'user_id' =>
-                    $request->user()?->id,
+                'user_id' => $request->user()?->id,
 
-                'notes' =>
-                    $data['notes'] ?? null,
+                'notes' => $data['notes'] ?? null,
             ]);
 
         if (
@@ -70,21 +63,13 @@ class PaymentController extends Controller
     private function resolvePayable(
         string $type,
         int $id
-    ): Model {
-        $class = match ($type) {
-            'sale' =>
-                Sale::class,
-
-            'purchase' =>
-                Purchase::class,
-
-            'sales_return' =>
-                SalesReturn::class,
-
-            'purchase_return' =>
-                PurchaseReturn::class,
+    ): Sale|Purchase|SalesReturn|PurchaseReturn {
+        return match ($type) {
+            'sale' => Sale::findOrFail($id),
+            'purchase' => Purchase::findOrFail($id),
+            'sales_return' => SalesReturn::findOrFail($id),
+            'purchase_return' => PurchaseReturn::findOrFail($id),
+            default => throw new InvalidArgumentException("Unsupported payable type: {$type}"),
         };
-
-        return $class::findOrFail($id);
     }
 }

@@ -10,8 +10,7 @@ class SaleReservationService
 {
     public function __construct(
         private StockService $stock
-    ) {
-    }
+    ) {}
 
     public function reserve(
         int $saleId,
@@ -49,14 +48,11 @@ class SaleReservationService
 
             foreach ($sale->items as $item) {
                 $this->stock->reserve(
-                    warehouseId:
-                        $sale->warehouse_id,
+                    warehouseId: $sale->warehouse_id,
 
-                    skuId:
-                        $item->product_sku_id,
+                    skuId: $item->product_sku_id,
 
-                    quantity:
-                        (float) $item->quantity,
+                    quantity: (float) $item->quantity,
                 );
             }
 
@@ -91,14 +87,11 @@ class SaleReservationService
 
             foreach ($sale->items as $item) {
                 $this->stock->release(
-                    warehouseId:
-                        $sale->warehouse_id,
+                    warehouseId: $sale->warehouse_id,
 
-                    skuId:
-                        $item->product_sku_id,
+                    skuId: $item->product_sku_id,
 
-                    quantity:
-                        (float) $item->quantity,
+                    quantity: (float) $item->quantity,
                 );
             }
 
@@ -137,40 +130,31 @@ class SaleReservationService
                 $stock =
                     $this->stock
                         ->consumeReserved(
-                            warehouseId:
-                                $sale->warehouse_id,
+                            warehouseId: $sale->warehouse_id,
 
-                            skuId:
-                                $item->product_sku_id,
+                            skuId: $item->product_sku_id,
 
-                            quantity:
-                                (float) $item->quantity,
+                            quantity: (float) $item->quantity,
 
-                            movementType:
-                                'sale',
+                            movementType: 'sale',
 
-                            reference:
-                                $sale,
+                            reference: $sale,
 
-                            userId:
-                                $userId
+                            userId: $userId
                                 ?? $sale->user_id,
                         );
 
                 if ($item->unit_cost === null) {
                     $item->update([
-                        'unit_cost' =>
-                            $stock->average_cost,
+                        'unit_cost' => $stock->average_cost,
                     ]);
                 }
             }
 
             $sale->update([
-                'status' =>
-                    'completed',
+                'status' => 'completed',
 
-                'completed_at' =>
-                    now(),
+                'completed_at' => now(),
             ]);
 
             return $sale->fresh('items');

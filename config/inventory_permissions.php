@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'admin_seed' => [
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+        'name' => env('ADMIN_NAME', 'Admin User'),
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -103,122 +108,76 @@ return [
 
     'routes' => [
 
-        'inventory.warehouses.index'
-            => 'warehouses.view',
+        'inventory.warehouses.index' => 'warehouses.view',
 
-        'inventory.warehouses.store'
-            => 'warehouses.manage',
+        'inventory.warehouses.store' => 'warehouses.manage',
 
-        'inventory.warehouses.update'
-            => 'warehouses.manage',
+        'inventory.warehouses.update' => 'warehouses.manage',
 
+        'inventory.suppliers.index' => 'suppliers.view',
 
-        'inventory.suppliers.index'
-            => 'suppliers.view',
+        'inventory.suppliers.store' => 'suppliers.manage',
 
-        'inventory.suppliers.store'
-            => 'suppliers.manage',
+        'inventory.suppliers.update' => 'suppliers.manage',
 
-        'inventory.suppliers.update'
-            => 'suppliers.manage',
+        'inventory.customers.index' => 'customers.view',
 
+        'inventory.customers.store' => 'customers.manage',
 
-        'inventory.customers.index'
-            => 'customers.view',
+        'inventory.customers.update' => 'customers.manage',
 
-        'inventory.customers.store'
-            => 'customers.manage',
+        'inventory.catalog.index' => 'catalog.view',
 
-        'inventory.customers.update'
-            => 'customers.manage',
+        'inventory.catalog.show' => 'catalog.view',
 
+        'inventory.purchases.index' => 'purchases.view',
 
-        'inventory.catalog.index'
-            => 'catalog.view',
+        'inventory.purchases.store' => 'purchases.create',
 
-        'inventory.catalog.show'
-            => 'catalog.view',
+        'inventory.purchases.show' => 'purchases.view',
 
+        'inventory.purchases.receive' => 'purchases.receive',
 
-        'inventory.purchases.index'
-            => 'purchases.view',
+        'inventory.sales.index' => 'sales.view',
 
-        'inventory.purchases.store'
-            => 'purchases.create',
+        'inventory.sales.store' => 'sales.create',
 
-        'inventory.purchases.show'
-            => 'purchases.view',
+        'inventory.sales.show' => 'sales.view',
 
-        'inventory.purchases.receive'
-            => 'purchases.receive',
+        'inventory.sales.reserve' => 'sales.reserve',
 
+        'inventory.sales.release-reservation' => 'sales.reserve',
 
-        'inventory.sales.index'
-            => 'sales.view',
+        'inventory.sales.complete' => 'sales.complete',
 
-        'inventory.sales.store'
-            => 'sales.create',
+        'inventory.transfers.index' => 'transfers.view',
 
-        'inventory.sales.show'
-            => 'sales.view',
+        'inventory.transfers.store' => 'transfers.create',
 
-        'inventory.sales.reserve'
-            => 'sales.reserve',
+        'inventory.transfers.show' => 'transfers.view',
 
-        'inventory.sales.release-reservation'
-            => 'sales.reserve',
+        'inventory.transfers.complete' => 'transfers.complete',
 
-        'inventory.sales.complete'
-            => 'sales.complete',
+        'inventory.counts.index' => 'counts.view',
 
+        'inventory.counts.store' => 'counts.create',
 
-        'inventory.transfers.index'
-            => 'transfers.view',
+        'inventory.counts.show' => 'counts.view',
 
-        'inventory.transfers.store'
-            => 'transfers.create',
+        'inventory.counts.complete' => 'counts.complete',
 
-        'inventory.transfers.show'
-            => 'transfers.view',
+        'inventory.sales-returns.store' => 'returns.sales',
 
-        'inventory.transfers.complete'
-            => 'transfers.complete',
+        'inventory.sales-returns.show' => 'returns.sales',
 
+        'inventory.sales-returns.complete' => 'returns.sales',
 
-        'inventory.counts.index'
-            => 'counts.view',
+        'inventory.purchase-returns.store' => 'returns.purchase',
 
-        'inventory.counts.store'
-            => 'counts.create',
+        'inventory.purchase-returns.show' => 'returns.purchase',
 
-        'inventory.counts.show'
-            => 'counts.view',
+        'inventory.purchase-returns.complete' => 'returns.purchase',
 
-        'inventory.counts.complete'
-            => 'counts.complete',
-
-
-        'inventory.sales-returns.store'
-            => 'returns.sales',
-
-        'inventory.sales-returns.show'
-            => 'returns.sales',
-
-        'inventory.sales-returns.complete'
-            => 'returns.sales',
-
-
-        'inventory.purchase-returns.store'
-            => 'returns.purchase',
-
-        'inventory.purchase-returns.show'
-            => 'returns.purchase',
-
-        'inventory.purchase-returns.complete'
-            => 'returns.purchase',
-
-
-        'inventory.payments.store'
-            => 'payments.create',
+        'inventory.payments.store' => 'payments.create',
     ],
 ];

@@ -16,9 +16,21 @@ class DatabaseSeeder extends Seeder
     {
         $isLocalOrTesting = app()->environment(['local', 'testing']);
 
-        $adminEmail = env('ADMIN_EMAIL') ?: ($isLocalOrTesting ? 'test@example.com' : null);
-        $adminPassword = env('ADMIN_PASSWORD') ?: ($isLocalOrTesting ? 'password' : null);
-        $adminName = env('ADMIN_NAME') ?: 'Admin User';
+        $adminEmail = config('inventory_permissions.admin_seed.email');
+        $adminPassword = config('inventory_permissions.admin_seed.password');
+        $adminName = config('inventory_permissions.admin_seed.name');
+
+        $adminEmail = is_string($adminEmail) && $adminEmail !== ''
+            ? $adminEmail
+            : ($isLocalOrTesting ? 'test@example.com' : null);
+
+        $adminPassword = is_string($adminPassword) && $adminPassword !== ''
+            ? $adminPassword
+            : ($isLocalOrTesting ? 'password' : null);
+
+        $adminName = is_string($adminName) && $adminName !== ''
+            ? $adminName
+            : 'Admin User';
 
         if (! $adminEmail || ! $adminPassword) {
             throw new RuntimeException(

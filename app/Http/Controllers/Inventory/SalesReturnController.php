@@ -21,39 +21,31 @@ class SalesReturnController extends Controller
             $data = $request->validated();
 
             $return = SalesReturn::create([
-                'return_number' =>
-                    'SR-'
-                    . now()->format('YmdHis')
-                    . '-'
-                    . strtoupper(Str::random(5)),
+                'return_number' => 'SR-'
+                    .now()->format('YmdHis')
+                    .'-'
+                    .strtoupper(Str::random(5)),
 
-                'sale_id' =>
-                    $data['sale_id'],
+                'sale_id' => $data['sale_id'],
 
-                'warehouse_id' =>
-                    $data['warehouse_id'],
+                'warehouse_id' => $data['warehouse_id'],
 
-                'user_id' =>
-                    $request->user()?->id,
+                'user_id' => $request->user()?->id,
 
-                'status' =>
-                    'draft',
+                'status' => 'draft',
 
-                'return_date' =>
-                    $data['return_date'],
+                'return_date' => $data['return_date'],
 
-                'refund_total' =>
-                    0,
+                'refund_total' => 0,
 
-                'notes' =>
-                    $data['notes'] ?? null,
+                'notes' => $data['notes'] ?? null,
             ]);
 
             $total = 0;
 
             foreach ($data['items'] as $item) {
                 $saleItem = SaleItem::findOrFail(
-                    $item['sale_item_id']
+                    (int) $item['sale_item_id']
                 );
 
                 if (
@@ -76,39 +68,30 @@ class SalesReturnController extends Controller
                     $quantity * $unitPrice;
 
                 $return->items()->create([
-                    'sale_item_id' =>
-                        $saleItem->id,
+                    'sale_item_id' => $saleItem->id,
 
-                    'product_sku_id' =>
-                        $saleItem->product_sku_id,
+                    'product_sku_id' => $saleItem->product_sku_id,
 
-                    'quantity' =>
-                        $quantity,
+                    'quantity' => $quantity,
 
-                    'unit_price' =>
-                        $unitPrice,
+                    'unit_price' => $unitPrice,
 
-                    'condition' =>
-                        $item['condition']
+                    'condition' => $item['condition']
                         ?? 'resellable',
 
-                    'restock' =>
-                        $item['restock']
+                    'restock' => $item['restock']
                         ?? true,
 
-                    'line_total' =>
-                        $lineTotal,
+                    'line_total' => $lineTotal,
 
-                    'notes' =>
-                        $item['notes'] ?? null,
+                    'notes' => $item['notes'] ?? null,
                 ]);
 
                 $total += $lineTotal;
             }
 
             $return->update([
-                'refund_total' =>
-                    $total,
+                'refund_total' => $total,
             ]);
 
             return $return;

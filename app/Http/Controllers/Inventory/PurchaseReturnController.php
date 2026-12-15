@@ -21,32 +21,24 @@ class PurchaseReturnController extends Controller
             $data = $request->validated();
 
             $return = PurchaseReturn::create([
-                'return_number' =>
-                    'PR-'
-                    . now()->format('YmdHis')
-                    . '-'
-                    . strtoupper(Str::random(5)),
+                'return_number' => 'PR-'
+                    .now()->format('YmdHis')
+                    .'-'
+                    .strtoupper(Str::random(5)),
 
-                'purchase_id' =>
-                    $data['purchase_id'],
+                'purchase_id' => $data['purchase_id'],
 
-                'warehouse_id' =>
-                    $data['warehouse_id'],
+                'warehouse_id' => $data['warehouse_id'],
 
-                'user_id' =>
-                    $request->user()?->id,
+                'user_id' => $request->user()?->id,
 
-                'status' =>
-                    'draft',
+                'status' => 'draft',
 
-                'return_date' =>
-                    $data['return_date'],
+                'return_date' => $data['return_date'],
 
-                'total_amount' =>
-                    0,
+                'total_amount' => 0,
 
-                'notes' =>
-                    $data['notes'] ?? null,
+                'notes' => $data['notes'] ?? null,
             ]);
 
             $total = 0;
@@ -54,7 +46,7 @@ class PurchaseReturnController extends Controller
             foreach ($data['items'] as $item) {
                 $purchaseItem =
                     PurchaseItem::findOrFail(
-                        $item['purchase_item_id']
+                        (int) $item['purchase_item_id']
                     );
 
                 if (
@@ -77,31 +69,24 @@ class PurchaseReturnController extends Controller
                     $quantity * $unitCost;
 
                 $return->items()->create([
-                    'purchase_item_id' =>
-                        $purchaseItem->id,
+                    'purchase_item_id' => $purchaseItem->id,
 
-                    'product_sku_id' =>
-                        $purchaseItem->product_sku_id,
+                    'product_sku_id' => $purchaseItem->product_sku_id,
 
-                    'quantity' =>
-                        $quantity,
+                    'quantity' => $quantity,
 
-                    'unit_cost' =>
-                        $unitCost,
+                    'unit_cost' => $unitCost,
 
-                    'line_total' =>
-                        $lineTotal,
+                    'line_total' => $lineTotal,
 
-                    'notes' =>
-                        $item['notes'] ?? null,
+                    'notes' => $item['notes'] ?? null,
                 ]);
 
                 $total += $lineTotal;
             }
 
             $return->update([
-                'total_amount' =>
-                    $total,
+                'total_amount' => $total,
             ]);
 
             return $return;

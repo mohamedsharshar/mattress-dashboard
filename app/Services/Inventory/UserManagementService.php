@@ -17,7 +17,7 @@ class UserManagementService
      */
     public function createUser(array $data): User
     {
-        $role = $this->ensureValidRole((string) ($data['role'] ?? ''));
+        $role = $this->ensureValidRole($data['role']);
 
         return DB::transaction(function () use ($data, $role): User {
             return User::create([
@@ -37,7 +37,7 @@ class UserManagementService
      */
     public function updateUser(User $target, array $data, User $actor): User
     {
-        $role = $this->ensureValidRole((string) ($data['role'] ?? ''));
+        $role = $this->ensureValidRole($data['role']);
 
         return DB::transaction(function () use ($target, $data, $role): User {
             $lockedTarget = User::query()

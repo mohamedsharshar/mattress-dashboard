@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PurchaseItem extends Model
 {
@@ -14,7 +16,7 @@ class PurchaseItem extends Model
         'discount_amount',
         'tax_amount',
         'line_total',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
@@ -22,15 +24,17 @@ class PurchaseItem extends Model
         'unit_cost' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'tax_amount' => 'decimal:2',
-        'line_total' => 'decimal:2'
+        'line_total' => 'decimal:2',
     ];
 
-    public function purchase()
+    /** @return BelongsTo<Purchase, $this> */
+    public function purchase(): BelongsTo
     {
         return $this->belongsTo(Purchase::class);
     }
 
-    public function sku()
+    /** @return BelongsTo<ProductSku, $this> */
+    public function sku(): BelongsTo
     {
         return $this->belongsTo(
             ProductSku::class,
@@ -38,7 +42,8 @@ class PurchaseItem extends Model
         );
     }
 
-    public function returnItems()
+    /** @return HasMany<PurchaseReturnItem, $this> */
+    public function returnItems(): HasMany
     {
         return $this->hasMany(PurchaseReturnItem::class);
     }

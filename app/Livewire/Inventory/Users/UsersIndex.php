@@ -215,7 +215,10 @@ class UsersIndex extends Component
      */
     private function availableRoles(): array
     {
-        return array_keys(config('inventory_permissions.roles', []));
+        return array_map(
+            static fn (int|string $role): string => (string) $role,
+            array_keys(config('inventory_permissions.roles', [])),
+        );
     }
 
     private function defaultRole(): string

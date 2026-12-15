@@ -16,11 +16,11 @@ class EnsureInventoryPermission
         $user = $request->user();
 
         abort_unless(
-            $user,
+            $user !== null,
             401
         );
 
-        if (!$permission) {
+        if (! $permission) {
             $routeName =
                 $request->route()?->getName();
 
@@ -32,7 +32,7 @@ class EnsureInventoryPermission
         }
 
         abort_unless(
-            $permission,
+            is_string($permission) && $permission !== '',
             403,
             'Inventory permission is not configured.'
         );

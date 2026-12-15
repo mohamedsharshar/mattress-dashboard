@@ -17,14 +17,14 @@ Route::middleware([
         Route::livewire('catalog', CatalogIndex::class)
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':catalog.view'
+                .':catalog.view'
             )
             ->name('catalog');
 
         Route::livewire('catalog/{product}', ProductShow::class)
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':catalog.view'
+                .':catalog.view'
             )
             ->name('catalog.show');
 
@@ -37,7 +37,7 @@ Route::middleware([
         )
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':warehouses.view'
+                .':warehouses.view'
             )
             ->name('stock');
 
@@ -50,7 +50,7 @@ Route::middleware([
         )
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':warehouses.view'
+                .':warehouses.view'
             )
             ->name('warehouses');
 
@@ -63,7 +63,7 @@ Route::middleware([
         )
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':purchases.view'
+                .':purchases.view'
             )
             ->name('purchases');
 
@@ -76,7 +76,7 @@ Route::middleware([
         )
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':sales.view'
+                .':sales.view'
             )
             ->name('sales');
 
@@ -89,7 +89,7 @@ Route::middleware([
         )
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':transfers.view'
+                .':transfers.view'
             )
             ->name('transfers');
 
@@ -102,7 +102,7 @@ Route::middleware([
         )
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':counts.view'
+                .':counts.view'
             )
             ->name('counts');
 
@@ -115,7 +115,7 @@ Route::middleware([
         )
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':suppliers.view'
+                .':suppliers.view'
             )
             ->name('suppliers');
 
@@ -128,7 +128,7 @@ Route::middleware([
         )
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':customers.view'
+                .':customers.view'
             )
             ->name('customers');
 
@@ -141,14 +141,14 @@ Route::middleware([
         )
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':warehouses.view'
+                .':warehouses.view'
             )
             ->name('movements');
 
         Route::livewire('users', UsersIndex::class)
             ->middleware(
                 EnsureInventoryPermission::class
-                . ':users.manage'
+                .':users.manage'
             )
             ->name('users');
     });

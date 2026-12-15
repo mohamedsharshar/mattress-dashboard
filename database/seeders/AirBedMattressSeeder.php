@@ -340,74 +340,78 @@ class AirBedMattressSeeder extends Seeder
     |--------------------------------------------------------------------------
     */
 
+    /**
+     * @param  array<int, array<string, mixed>>  $products
+     * @param  array<int, string>  $sizes
+     */
     private function seedMattressMatrix(
-    PriceList $priceList,
-    array $products,
-    array $sizes
-): void {
-    foreach ($products as $productIndex => $product) {
-        /*
-         * كل موديل لازم يكون له سعر واحد لكل مقاس.
-         */
-        if (count($product['prices']) !== count($sizes)) {
-            throw new \RuntimeException(
-                "Invalid price count for {$product['name']}"
-            );
-        }
-
-        $productLine = ProductLine::create([
-            'price_list_id' => $priceList->id,
-            'name' => $product['name'],
-            'thickness_cm' => $product['thickness_cm'],
-            'description' => $product['description'],
-            'sort_order' => $productIndex + 1,
-            'is_active' => true,
-        ]);
-
-        foreach ($sizes as $sizeIndex => $sizeLabel) {
+        PriceList $priceList,
+        array $products,
+        array $sizes
+    ): void {
+        foreach ($products as $productIndex => $product) {
             /*
-             * Air Bed sizes are regular width x length values:
-             *
-             * 100*200
-             * 110*200
-             * ...
-             * 200*200
-             *
-             * لذلك نقدر نستخرج العرض والطول فعليًا.
+             * كل موديل لازم يكون له سعر واحد لكل مقاس.
              */
+            if (count($product['prices']) !== count($sizes)) {
+                throw new \RuntimeException(
+                    "Invalid price count for {$product['name']}"
+                );
+            }
 
-            [$width, $length] = array_map(
-                'intval',
-                explode('*', $sizeLabel)
-            );
-
-            /*
-             * مهم جدًا:
-             *
-             * updateOrCreate بدل firstOrCreate
-             * لأن بعض المقاسات مثل 200*200
-             * موجودة بالفعل من Brands أخرى.
-             *
-             * وبالتالي نحدث width / length / sort_order
-             * بدل الاحتفاظ بقيم قديمة.
-             */
-
-            $size = Size::updateOrCreate(
-                [
-                    'label' => $sizeLabel,
-                ],
-                [
-                    'width_cm' => $width,
-                    'length_cm' => $length,
-                    'sort_order' => 700 + $sizeIndex,
-                ]
-            );
-
-            $productLine->prices()->create([
-                'size_id' => $size->id,
-                'price' => $product['prices'][$sizeIndex],
+            $productLine = ProductLine::create([
+                'price_list_id' => $priceList->id,
+                'name' => $product['name'],
+                'thickness_cm' => $product['thickness_cm'],
+                'description' => $product['description'],
+                'sort_order' => $productIndex + 1,
+                'is_active' => true,
             ]);
+
+            foreach ($sizes as $sizeIndex => $sizeLabel) {
+                /*
+                 * Air Bed sizes are regular width x length values:
+                 *
+                 * 100*200
+                 * 110*200
+                 * ...
+                 * 200*200
+                 *
+                 * لذلك نقدر نستخرج العرض والطول فعليًا.
+                 */
+
+                [$width, $length] = array_map(
+                    'intval',
+                    explode('*', $sizeLabel)
+                );
+
+                /*
+                 * مهم جدًا:
+                 *
+                 * updateOrCreate بدل firstOrCreate
+                 * لأن بعض المقاسات مثل 200*200
+                 * موجودة بالفعل من Brands أخرى.
+                 *
+                 * وبالتالي نحدث width / length / sort_order
+                 * بدل الاحتفاظ بقيم قديمة.
+                 */
+
+                $size = Size::updateOrCreate(
+                    [
+                        'label' => $sizeLabel,
+                    ],
+                    [
+                        'width_cm' => $width,
+                        'length_cm' => $length,
+                        'sort_order' => 700 + $sizeIndex,
+                    ]
+                );
+
+                $productLine->prices()->create([
+                    'size_id' => $size->id,
+                    'price' => $product['prices'][$sizeIndex],
+                ]);
+            }
         }
     }
-}
 }

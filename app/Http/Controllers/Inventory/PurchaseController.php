@@ -7,7 +7,6 @@ use App\Http\Requests\Inventory\StorePurchaseRequest;
 use App\Models\Purchase;
 use App\Services\Inventory\InventoryWorkflowService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -39,35 +38,25 @@ class PurchaseController extends Controller
                 (float) ($data['tax_amount'] ?? 0);
 
             $purchase = Purchase::create([
-                'purchase_number' =>
-                    $this->number('PUR'),
+                'purchase_number' => $this->number('PUR'),
 
-                'supplier_id' =>
-                    $data['supplier_id'],
+                'supplier_id' => $data['supplier_id'],
 
-                'warehouse_id' =>
-                    $data['warehouse_id'],
+                'warehouse_id' => $data['warehouse_id'],
 
-                'user_id' =>
-                    $request->user()?->id,
+                'user_id' => $request->user()?->id,
 
-                'invoice_number' =>
-                    $data['invoice_number'] ?? null,
+                'invoice_number' => $data['invoice_number'] ?? null,
 
-                'status' =>
-                    'draft',
+                'status' => 'draft',
 
-                'purchase_date' =>
-                    $data['purchase_date'],
+                'purchase_date' => $data['purchase_date'],
 
-                'discount_amount' =>
-                    $headerDiscount,
+                'discount_amount' => $headerDiscount,
 
-                'tax_amount' =>
-                    $headerTax,
+                'tax_amount' => $headerTax,
 
-                'notes' =>
-                    $data['notes'] ?? null,
+                'notes' => $data['notes'] ?? null,
             ]);
 
             $subtotal = 0;
@@ -97,26 +86,19 @@ class PurchaseController extends Controller
                     );
 
                 $purchase->items()->create([
-                    'product_sku_id' =>
-                        $item['product_sku_id'],
+                    'product_sku_id' => $item['product_sku_id'],
 
-                    'quantity' =>
-                        $quantity,
+                    'quantity' => $quantity,
 
-                    'unit_cost' =>
-                        $unitCost,
+                    'unit_cost' => $unitCost,
 
-                    'discount_amount' =>
-                        $discount,
+                    'discount_amount' => $discount,
 
-                    'tax_amount' =>
-                        $tax,
+                    'tax_amount' => $tax,
 
-                    'line_total' =>
-                        $lineTotal,
+                    'line_total' => $lineTotal,
 
-                    'notes' =>
-                        $item['notes'] ?? null,
+                    'notes' => $item['notes'] ?? null,
                 ]);
 
                 $subtotal += $base;
@@ -125,26 +107,22 @@ class PurchaseController extends Controller
             }
 
             $purchase->update([
-                'subtotal' =>
-                    $subtotal,
+                'subtotal' => $subtotal,
 
-                'discount_amount' =>
-                    $headerDiscount
+                'discount_amount' => $headerDiscount
                     + $itemDiscounts,
 
-                'tax_amount' =>
-                    $headerTax
+                'tax_amount' => $headerTax
                     + $itemTaxes,
 
-                'total_amount' =>
-                    max(
-                        0,
-                        $subtotal
-                        - $headerDiscount
-                        - $itemDiscounts
-                        + $headerTax
-                        + $itemTaxes
-                    ),
+                'total_amount' => max(
+                    0,
+                    $subtotal
+                    - $headerDiscount
+                    - $itemDiscounts
+                    + $headerTax
+                    + $itemTaxes
+                ),
             ]);
 
             return $purchase;
@@ -191,9 +169,9 @@ class PurchaseController extends Controller
         string $prefix
     ): string {
         return $prefix
-            . '-'
-            . now()->format('YmdHis')
-            . '-'
-            . strtoupper(Str::random(5));
+            .'-'
+            .now()->format('YmdHis')
+            .'-'
+            .strtoupper(Str::random(5));
     }
 }

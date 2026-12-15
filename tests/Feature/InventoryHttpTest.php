@@ -220,25 +220,19 @@ class InventoryHttpTest extends TestCase
         $purchaseResponse = $this->postJson(
             route('inventory.purchases.store'),
             [
-                'supplier_id' =>
-                    $supplierId,
+                'supplier_id' => $supplierId,
 
-                'warehouse_id' =>
-                    $warehouseId,
+                'warehouse_id' => $warehouseId,
 
-                'purchase_date' =>
-                    now()->toDateString(),
+                'purchase_date' => now()->toDateString(),
 
                 'items' => [
                     [
-                        'product_sku_id' =>
-                            $sku->id,
+                        'product_sku_id' => $sku->id,
 
-                        'quantity' =>
-                            10,
+                        'quantity' => 10,
 
-                        'unit_cost' =>
-                            100,
+                        'unit_cost' => 100,
                     ],
                 ],
             ]
@@ -268,11 +262,9 @@ class InventoryHttpTest extends TestCase
         $this->assertSame(
             10.0,
             (float) WarehouseStock::where([
-                'warehouse_id' =>
-                    $warehouseId,
+                'warehouse_id' => $warehouseId,
 
-                'product_sku_id' =>
-                    $sku->id,
+                'product_sku_id' => $sku->id,
             ])->value('quantity')
         );
 
@@ -285,25 +277,19 @@ class InventoryHttpTest extends TestCase
         $saleResponse = $this->postJson(
             route('inventory.sales.store'),
             [
-                'customer_id' =>
-                    $customerId,
+                'customer_id' => $customerId,
 
-                'warehouse_id' =>
-                    $warehouseId,
+                'warehouse_id' => $warehouseId,
 
-                'sale_date' =>
-                    now()->toDateString(),
+                'sale_date' => now()->toDateString(),
 
                 'items' => [
                     [
-                        'product_sku_id' =>
-                            $sku->id,
+                        'product_sku_id' => $sku->id,
 
-                        'quantity' =>
-                            3,
+                        'quantity' => 3,
 
-                        'unit_price' =>
-                            150,
+                        'unit_price' => 150,
                     ],
                 ],
             ]
@@ -333,11 +319,9 @@ class InventoryHttpTest extends TestCase
         $this->assertSame(
             7.0,
             (float) WarehouseStock::where([
-                'warehouse_id' =>
-                    $warehouseId,
+                'warehouse_id' => $warehouseId,
 
-                'product_sku_id' =>
-                    $sku->id,
+                'product_sku_id' => $sku->id,
             ])->value('quantity')
         );
 
@@ -350,20 +334,15 @@ class InventoryHttpTest extends TestCase
         $this->postJson(
             route('inventory.payments.store'),
             [
-                'payable_type' =>
-                    'sale',
+                'payable_type' => 'sale',
 
-                'payable_id' =>
-                    $saleId,
+                'payable_id' => $saleId,
 
-                'direction' =>
-                    'in',
+                'direction' => 'in',
 
-                'method' =>
-                    'cash',
+                'method' => 'cash',
 
-                'amount' =>
-                    200,
+                'amount' => 200,
             ]
         )
             ->assertCreated()

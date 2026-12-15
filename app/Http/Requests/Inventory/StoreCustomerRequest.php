@@ -12,6 +12,7 @@ class StoreCustomerRequest extends FormRequest
         return true;
     }
 
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         $customer = $this->route('customer');

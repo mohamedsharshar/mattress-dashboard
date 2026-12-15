@@ -43,6 +43,8 @@ class Product extends Model
 
     /**
      * الشركة المصنعة للمنتج.
+     *
+     * @return BelongsTo<Brand, $this>
      */
     public function brand(): BelongsTo
     {
@@ -51,6 +53,8 @@ class Product extends Model
 
     /**
      * تصنيف المنتج.
+     *
+     * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo
     {
@@ -79,6 +83,8 @@ class Product extends Model
      * - 25 CM 1S
      * - 27 CM 1S
      * - 30 CM 2S
+     *
+     * @return HasMany<ProductVariant, $this>
      */
     public function variants(): HasMany
     {

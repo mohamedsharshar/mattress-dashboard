@@ -32,35 +32,26 @@ class StockTransferController extends Controller
             $data = $request->validated();
 
             $transfer = StockTransfer::create([
-                'transfer_number' =>
-                    $this->number(),
+                'transfer_number' => $this->number(),
 
-                'from_warehouse_id' =>
-                    $data['from_warehouse_id'],
+                'from_warehouse_id' => $data['from_warehouse_id'],
 
-                'to_warehouse_id' =>
-                    $data['to_warehouse_id'],
+                'to_warehouse_id' => $data['to_warehouse_id'],
 
-                'user_id' =>
-                    $request->user()?->id,
+                'user_id' => $request->user()?->id,
 
-                'status' =>
-                    'draft',
+                'status' => 'draft',
 
-                'notes' =>
-                    $data['notes'] ?? null,
+                'notes' => $data['notes'] ?? null,
             ]);
 
             foreach ($data['items'] as $item) {
                 $transfer->items()->create([
-                    'product_sku_id' =>
-                        $item['product_sku_id'],
+                    'product_sku_id' => $item['product_sku_id'],
 
-                    'quantity' =>
-                        $item['quantity'],
+                    'quantity' => $item['quantity'],
 
-                    'notes' =>
-                        $item['notes'] ?? null,
+                    'notes' => $item['notes'] ?? null,
                 ]);
             }
 
@@ -106,8 +97,8 @@ class StockTransferController extends Controller
     private function number(): string
     {
         return 'TRF-'
-            . now()->format('YmdHis')
-            . '-'
-            . strtoupper(Str::random(5));
+            .now()->format('YmdHis')
+            .'-'
+            .strtoupper(Str::random(5));
     }
 }

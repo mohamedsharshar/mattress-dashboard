@@ -18,11 +18,13 @@ class ProductLine extends Model
         'is_active',
     ];
 
+    /** @return BelongsTo<PriceList, $this> */
     public function priceList(): BelongsTo
     {
         return $this->belongsTo(PriceList::class);
     }
 
+    /** @return HasMany<ProductLinePrice, $this> */
     public function prices(): HasMany
     {
         return $this->hasMany(ProductLinePrice::class);

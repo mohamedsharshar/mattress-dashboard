@@ -35,8 +35,7 @@ class AuditObserver
         $oldValues = [];
 
         foreach (
-            array_keys($changes)
-            as $key
+            array_keys($changes) as $key
         ) {
             $oldValues[$key] =
                 $model->getOriginal($key);
@@ -62,6 +61,10 @@ class AuditObserver
         );
     }
 
+    /**
+     * @param  array<string, mixed>|null  $oldValues
+     * @param  array<string, mixed>|null  $newValues
+     */
     private function write(
         Model $model,
         string $event,
@@ -73,32 +76,28 @@ class AuditObserver
             : null;
 
         AuditLog::create([
-            'user_id' =>
-                Auth::id(),
+            'user_id' => Auth::id(),
 
-            'event' =>
-                $event,
+            'event' => $event,
 
-            'auditable_type' =>
-                $model->getMorphClass(),
+            'auditable_type' => $model->getMorphClass(),
 
-            'auditable_id' =>
-                $model->getKey(),
+            'auditable_id' => $model->getKey(),
 
-            'old_values' =>
-                $oldValues,
+            'old_values' => $oldValues,
 
-            'new_values' =>
-                $newValues,
+            'new_values' => $newValues,
 
-            'ip_address' =>
-                $request?->ip(),
+            'ip_address' => $request?->ip(),
 
-            'user_agent' =>
-                $request?->userAgent(),
+            'user_agent' => $request?->userAgent(),
         ]);
     }
 
+    /**
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
     private function clean(
         array $values
     ): array {
@@ -114,7 +113,7 @@ class AuditObserver
 
         return array_filter(
             $filtered,
-            static fn (mixed $value, int|string $key): bool => !str_starts_with(
+            static fn (mixed $value, int|string $key): bool => ! str_starts_with(
                 (string) $key,
                 'two_factor_'
             ),

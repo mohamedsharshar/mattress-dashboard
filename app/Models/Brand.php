@@ -46,6 +46,8 @@ class Brand extends Model
      *
      * Example:
      * Englander -> April 2026 price list
+     *
+     * @return HasMany<PriceList, $this>
      */
     public function priceLists(): HasMany
     {
@@ -62,6 +64,8 @@ class Brand extends Model
      * ├── City Englander
      * ├── Victoria
      * └── Classic
+     *
+     * @return HasMany<Product, $this>
      */
     public function products(): HasMany
     {

@@ -42,16 +42,16 @@ class CatalogController extends Controller
                     'like',
                     "%{$search}%"
                 )
-                ->orWhereHas(
-                    'variants.skus',
-                    function ($skuQuery) use ($search) {
-                        $skuQuery->where(
-                            'sku',
-                            'like',
-                            "%{$search}%"
-                        );
-                    }
-                );
+                    ->orWhereHas(
+                        'variants.skus',
+                        function ($skuQuery) use ($search) {
+                            $skuQuery->where(
+                                'sku',
+                                'like',
+                                "%{$search}%"
+                            );
+                        }
+                    );
             });
         }
 

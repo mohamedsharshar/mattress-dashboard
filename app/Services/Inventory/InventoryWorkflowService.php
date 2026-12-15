@@ -15,8 +15,7 @@ class InventoryWorkflowService
 {
     public function __construct(
         private StockService $stock
-    ) {
-    }
+    ) {}
 
     /*
     |--------------------------------------------------------------------------
@@ -55,26 +54,19 @@ class InventoryWorkflowService
 
             foreach ($purchase->items as $item) {
                 $this->stock->increase(
-                    warehouseId:
-                        $purchase->warehouse_id,
+                    warehouseId: $purchase->warehouse_id,
 
-                    skuId:
-                        $item->product_sku_id,
+                    skuId: $item->product_sku_id,
 
-                    quantity:
-                        (float) $item->quantity,
+                    quantity: (float) $item->quantity,
 
-                    movementType:
-                        'purchase_receive',
+                    movementType: 'purchase_receive',
 
-                    unitCost:
-                        (float) $item->unit_cost,
+                    unitCost: (float) $item->unit_cost,
 
-                    reference:
-                        $purchase,
+                    reference: $purchase,
 
-                    userId:
-                        $userId ?? $purchase->user_id,
+                    userId: $userId ?? $purchase->user_id,
                 );
             }
 
@@ -124,29 +116,22 @@ class InventoryWorkflowService
 
             foreach ($sale->items as $item) {
                 $stock = $this->stock->decrease(
-                    warehouseId:
-                        $sale->warehouse_id,
+                    warehouseId: $sale->warehouse_id,
 
-                    skuId:
-                        $item->product_sku_id,
+                    skuId: $item->product_sku_id,
 
-                    quantity:
-                        (float) $item->quantity,
+                    quantity: (float) $item->quantity,
 
-                    movementType:
-                        'sale',
+                    movementType: 'sale',
 
-                    reference:
-                        $sale,
+                    reference: $sale,
 
-                    userId:
-                        $userId ?? $sale->user_id,
+                    userId: $userId ?? $sale->user_id,
                 );
 
                 if ($item->unit_cost === null) {
                     $item->update([
-                        'unit_cost' =>
-                            $stock->average_cost,
+                        'unit_cost' => $stock->average_cost,
                     ]);
                 }
             }
@@ -208,51 +193,37 @@ class InventoryWorkflowService
             foreach ($transfer->items as $item) {
                 $sourceStock =
                     $this->stock->decrease(
-                        warehouseId:
-                            $transfer->from_warehouse_id,
+                        warehouseId: $transfer->from_warehouse_id,
 
-                        skuId:
-                            $item->product_sku_id,
+                        skuId: $item->product_sku_id,
 
-                        quantity:
-                            (float) $item->quantity,
+                        quantity: (float) $item->quantity,
 
-                        movementType:
-                            'transfer_out',
+                        movementType: 'transfer_out',
 
-                        reference:
-                            $transfer,
+                        reference: $transfer,
 
-                        userId:
-                            $userId ?? $transfer->user_id,
+                        userId: $userId ?? $transfer->user_id,
                     );
 
                 $this->stock->increase(
-                    warehouseId:
-                        $transfer->to_warehouse_id,
+                    warehouseId: $transfer->to_warehouse_id,
 
-                    skuId:
-                        $item->product_sku_id,
+                    skuId: $item->product_sku_id,
 
-                    quantity:
-                        (float) $item->quantity,
+                    quantity: (float) $item->quantity,
 
-                    movementType:
-                        'transfer_in',
+                    movementType: 'transfer_in',
 
-                    unitCost:
-                        (float) $sourceStock->average_cost,
+                    unitCost: (float) $sourceStock->average_cost,
 
-                    reference:
-                        $transfer,
+                    reference: $transfer,
 
-                    userId:
-                        $userId ?? $transfer->user_id,
+                    userId: $userId ?? $transfer->user_id,
                 );
 
                 $item->update([
-                    'received_quantity' =>
-                        $item->quantity,
+                    'received_quantity' => $item->quantity,
                 ]);
             }
 
@@ -298,33 +269,26 @@ class InventoryWorkflowService
             }
 
             foreach ($return->items as $item) {
-                if (!$item->restock) {
+                if (! $item->restock) {
                     continue;
                 }
 
                 $this->stock->increase(
-                    warehouseId:
-                        $return->warehouse_id,
+                    warehouseId: $return->warehouse_id,
 
-                    skuId:
-                        $item->product_sku_id,
+                    skuId: $item->product_sku_id,
 
-                    quantity:
-                        (float) $item->quantity,
+                    quantity: (float) $item->quantity,
 
-                    movementType:
-                        'sales_return',
+                    movementType: 'sales_return',
 
-                    unitCost:
-                        $item->saleItem?->unit_cost !== null
+                    unitCost: $item->saleItem?->unit_cost !== null
                             ? (float) $item->saleItem->unit_cost
                             : null,
 
-                    reference:
-                        $return,
+                    reference: $return,
 
-                    userId:
-                        $userId ?? $return->user_id,
+                    userId: $userId ?? $return->user_id,
                 );
             }
 
@@ -367,26 +331,19 @@ class InventoryWorkflowService
 
             foreach ($return->items as $item) {
                 $this->stock->decrease(
-                    warehouseId:
-                        $return->warehouse_id,
+                    warehouseId: $return->warehouse_id,
 
-                    skuId:
-                        $item->product_sku_id,
+                    skuId: $item->product_sku_id,
 
-                    quantity:
-                        (float) $item->quantity,
+                    quantity: (float) $item->quantity,
 
-                    movementType:
-                        'purchase_return',
+                    movementType: 'purchase_return',
 
-                    unitCost:
-                        (float) $item->unit_cost,
+                    unitCost: (float) $item->unit_cost,
 
-                    reference:
-                        $return,
+                    reference: $return,
 
-                    userId:
-                        $userId ?? $return->user_id,
+                    userId: $userId ?? $return->user_id,
                 );
             }
 
@@ -445,31 +402,23 @@ class InventoryWorkflowService
                     $countedQuantity - $systemQuantity;
 
                 $this->stock->adjustTo(
-                    warehouseId:
-                        $count->warehouse_id,
+                    warehouseId: $count->warehouse_id,
 
-                    skuId:
-                        $item->product_sku_id,
+                    skuId: $item->product_sku_id,
 
-                    targetQuantity:
-                        $countedQuantity,
+                    targetQuantity: $countedQuantity,
 
-                    movementType:
-                        'inventory_count',
+                    movementType: 'inventory_count',
 
-                    reference:
-                        $count,
+                    reference: $count,
 
-                    userId:
-                        $userId ?? $count->user_id,
+                    userId: $userId ?? $count->user_id,
                 );
 
                 $item->update([
-                    'system_quantity' =>
-                        $systemQuantity,
+                    'system_quantity' => $systemQuantity,
 
-                    'difference_quantity' =>
-                        $difference,
+                    'difference_quantity' => $difference,
                 ]);
             }
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InventoryCountItem extends Model
 {
@@ -12,21 +13,23 @@ class InventoryCountItem extends Model
         'system_quantity',
         'counted_quantity',
         'difference_quantity',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'system_quantity' => 'decimal:3',
         'counted_quantity' => 'decimal:3',
-        'difference_quantity' => 'decimal:3'
+        'difference_quantity' => 'decimal:3',
     ];
 
-    public function inventoryCount()
+    /** @return BelongsTo<InventoryCount, $this> */
+    public function inventoryCount(): BelongsTo
     {
         return $this->belongsTo(InventoryCount::class);
     }
 
-    public function sku()
+    /** @return BelongsTo<ProductSku, $this> */
+    public function sku(): BelongsTo
     {
         return $this->belongsTo(
             ProductSku::class,

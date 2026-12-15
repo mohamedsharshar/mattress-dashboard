@@ -3,7 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property-read int|null $sales_count
+ */
 class Customer extends Model
 {
     protected $fillable = [
@@ -14,14 +18,15 @@ class Customer extends Model
         'tax_number',
         'address',
         'notes',
-        'is_active'
+        'is_active',
     ];
 
     protected $casts = [
-        'is_active' => 'boolean'
+        'is_active' => 'boolean',
     ];
 
-    public function sales()
+    /** @return HasMany<Sale, $this> */
+    public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);
     }

@@ -36,31 +36,28 @@ class InventoryUiController extends Controller
                 function ($q) use ($search) {
                     $q->whereHas(
                         'sku',
-                        fn ($sku) =>
-                            $sku->where(
-                                'sku',
-                                'like',
-                                "%{$search}%"
-                            )
+                        fn ($sku) => $sku->where(
+                            'sku',
+                            'like',
+                            "%{$search}%"
+                        )
                     )
-                    ->orWhereHas(
-                        'sku.variant.product',
-                        fn ($product) =>
-                            $product->where(
+                        ->orWhereHas(
+                            'sku.variant.product',
+                            fn ($product) => $product->where(
                                 'name',
                                 'like',
                                 "%{$search}%"
                             )
-                    )
-                    ->orWhereHas(
-                        'warehouse',
-                        fn ($warehouse) =>
-                            $warehouse->where(
+                        )
+                        ->orWhereHas(
+                            'warehouse',
+                            fn ($warehouse) => $warehouse->where(
                                 'name',
                                 'like',
                                 "%{$search}%"
                             )
-                    );
+                        );
                 }
             );
         }
@@ -71,24 +68,24 @@ class InventoryUiController extends Controller
                 ->paginate(25)
                 ->through(
                     fn (WarehouseStock $stock) => [
-                        $stock->warehouse?->name
+                        $stock->warehouse->name
                             ?? '-',
 
                         $stock->sku
-                            ?->variant
-                            ?->product
-                            ?->name
+                            ->variant
+                            ->product
+                            ->name
                             ?? '-',
 
                         $stock->sku
-                            ?->variant
-                            ?->name
+                            ->variant
+                            ->name
                             ?? '-',
 
-                        $stock->sku?->size_label
+                        $stock->sku->size_label
                             ?? '-',
 
-                        $stock->sku?->sku
+                        $stock->sku->sku
                             ?? '-',
 
                         number_format(
@@ -117,8 +114,7 @@ class InventoryUiController extends Controller
 
         return $this->table(
             title: 'المخزون الحالي',
-            description:
-                'الكميات الفعلية والمحجوزة والمتاحة لكل SKU.',
+            description: 'الكميات الفعلية والمحجوزة والمتاحة لكل SKU.',
             headers: [
                 'المخزن',
                 'المنتج',
@@ -161,11 +157,11 @@ class InventoryUiController extends Controller
                         'like',
                         "%{$search}%"
                     )
-                    ->orWhere(
-                        'code',
-                        'like',
-                        "%{$search}%"
-                    );
+                        ->orWhere(
+                            'code',
+                            'like',
+                            "%{$search}%"
+                        );
                 }
             );
         }
@@ -209,8 +205,7 @@ class InventoryUiController extends Controller
 
         return $this->table(
             title: 'المخازن',
-            description:
-                'إدارة ومتابعة مواقع التخزين.',
+            description: 'إدارة ومتابعة مواقع التخزين.',
             headers: [
                 'المخزن',
                 'الكود',
@@ -246,20 +241,19 @@ class InventoryUiController extends Controller
                         'like',
                         "%{$search}%"
                     )
-                    ->orWhere(
-                        'invoice_number',
-                        'like',
-                        "%{$search}%"
-                    )
-                    ->orWhereHas(
-                        'supplier',
-                        fn ($supplier) =>
-                            $supplier->where(
+                        ->orWhere(
+                            'invoice_number',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhereHas(
+                            'supplier',
+                            fn ($supplier) => $supplier->where(
                                 'name',
                                 'like',
                                 "%{$search}%"
                             )
-                    );
+                        );
                 }
             );
         }
@@ -272,10 +266,10 @@ class InventoryUiController extends Controller
                     fn (Purchase $purchase) => [
                         $purchase->purchase_number,
 
-                        $purchase->supplier?->name
+                        $purchase->supplier->name
                             ?? '-',
 
-                        $purchase->warehouse?->name
+                        $purchase->warehouse->name
                             ?? '-',
 
                         optional(
@@ -298,8 +292,7 @@ class InventoryUiController extends Controller
 
         return $this->table(
             title: 'المشتريات',
-            description:
-                'فواتير الشراء واستلام البضاعة من الموردين.',
+            description: 'فواتير الشراء واستلام البضاعة من الموردين.',
             headers: [
                 'رقم العملية',
                 'المورد',
@@ -335,15 +328,14 @@ class InventoryUiController extends Controller
                         'like',
                         "%{$search}%"
                     )
-                    ->orWhereHas(
-                        'customer',
-                        fn ($customer) =>
-                            $customer->where(
+                        ->orWhereHas(
+                            'customer',
+                            fn ($customer) => $customer->where(
                                 'name',
                                 'like',
                                 "%{$search}%"
                             )
-                    );
+                        );
                 }
             );
         }
@@ -356,10 +348,10 @@ class InventoryUiController extends Controller
                     fn (Sale $sale) => [
                         $sale->sale_number,
 
-                        $sale->customer?->name
+                        $sale->customer->name
                             ?? 'عميل نقدي',
 
-                        $sale->warehouse?->name
+                        $sale->warehouse->name
                             ?? '-',
 
                         optional(
@@ -382,8 +374,7 @@ class InventoryUiController extends Controller
 
         return $this->table(
             title: 'المبيعات',
-            description:
-                'عمليات البيع والحجز والتحصيل.',
+            description: 'عمليات البيع والحجز والتحصيل.',
             headers: [
                 'رقم العملية',
                 'العميل',
@@ -411,10 +402,10 @@ class InventoryUiController extends Controller
                     fn (StockTransfer $transfer) => [
                         $transfer->transfer_number,
 
-                        $transfer->fromWarehouse?->name
+                        $transfer->fromWarehouse->name
                             ?? '-',
 
-                        $transfer->toWarehouse?->name
+                        $transfer->toWarehouse->name
                             ?? '-',
 
                         $transfer->status,
@@ -435,8 +426,7 @@ class InventoryUiController extends Controller
 
         return $this->table(
             title: 'تحويلات المخازن',
-            description:
-                'حركة نقل الأصناف بين المخازن.',
+            description: 'حركة نقل الأصناف بين المخازن.',
             headers: [
                 'رقم التحويل',
                 'من',
@@ -461,7 +451,7 @@ class InventoryUiController extends Controller
                     fn (InventoryCount $count) => [
                         $count->count_number,
 
-                        $count->warehouse?->name
+                        $count->warehouse->name
                             ?? '-',
 
                         $count->status,
@@ -482,8 +472,7 @@ class InventoryUiController extends Controller
 
         return $this->table(
             title: 'الجرد',
-            description:
-                'جلسات الجرد ومقارنة الكمية الفعلية بالنظام.',
+            description: 'جلسات الجرد ومقارنة الكمية الفعلية بالنظام.',
             headers: [
                 'رقم الجرد',
                 'المخزن',
@@ -515,16 +504,16 @@ class InventoryUiController extends Controller
                         'like',
                         "%{$search}%"
                     )
-                    ->orWhere(
-                        'code',
-                        'like',
-                        "%{$search}%"
-                    )
-                    ->orWhere(
-                        'phone',
-                        'like',
-                        "%{$search}%"
-                    );
+                        ->orWhere(
+                            'code',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhere(
+                            'phone',
+                            'like',
+                            "%{$search}%"
+                        );
                 }
             );
         }
@@ -549,8 +538,7 @@ class InventoryUiController extends Controller
 
         return $this->table(
             title: 'الموردون',
-            description:
-                'بيانات الموردين وسجل التعاملات.',
+            description: 'بيانات الموردين وسجل التعاملات.',
             headers: [
                 'المورد',
                 'الكود',
@@ -582,16 +570,16 @@ class InventoryUiController extends Controller
                         'like',
                         "%{$search}%"
                     )
-                    ->orWhere(
-                        'code',
-                        'like',
-                        "%{$search}%"
-                    )
-                    ->orWhere(
-                        'phone',
-                        'like',
-                        "%{$search}%"
-                    );
+                        ->orWhere(
+                            'code',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhere(
+                            'phone',
+                            'like',
+                            "%{$search}%"
+                        );
                 }
             );
         }
@@ -616,8 +604,7 @@ class InventoryUiController extends Controller
 
         return $this->table(
             title: 'العملاء',
-            description:
-                'بيانات العملاء وسجل المبيعات.',
+            description: 'بيانات العملاء وسجل المبيعات.',
             headers: [
                 'العميل',
                 'الكود',
@@ -653,15 +640,14 @@ class InventoryUiController extends Controller
                         'like',
                         "%{$search}%"
                     )
-                    ->orWhereHas(
-                        'sku',
-                        fn ($sku) =>
-                            $sku->where(
+                        ->orWhereHas(
+                            'sku',
+                            fn ($sku) => $sku->where(
                                 'sku',
                                 'like',
                                 "%{$search}%"
                             )
-                    );
+                        );
                 }
             );
         }
@@ -678,16 +664,16 @@ class InventoryUiController extends Controller
                             'Y-m-d H:i'
                         ) ?? '-',
 
-                        $movement->warehouse?->name
+                        $movement->warehouse->name
                             ?? '-',
 
                         $movement->sku
-                            ?->variant
-                            ?->product
-                            ?->name
+                            ->variant
+                            ->product
+                            ->name
                             ?? '-',
 
-                        $movement->sku?->sku
+                        $movement->sku->sku
                             ?? '-',
 
                         $movement->movement_type,
@@ -702,15 +688,14 @@ class InventoryUiController extends Controller
                             3
                         ),
 
-                        $movement->user?->name
+                        $movement->user->name
                             ?? '-',
                     ]
                 );
 
         return $this->table(
             title: 'سجل حركات المخزون',
-            description:
-                'Ledger كامل لكل دخول وخروج وتعديل في المخزون.',
+            description: 'Ledger كامل لكل دخول وخروج وتعديل في المخزون.',
             headers: [
                 'التاريخ',
                 'المخزن',
@@ -725,11 +710,14 @@ class InventoryUiController extends Controller
         );
     }
 
+    /**
+     * @param  array<int, string>  $headers
+     */
     private function table(
         string $title,
         string $description,
         array $headers,
-        $items,
+        mixed $items,
         bool $searchable = true
     ): View {
         return view(

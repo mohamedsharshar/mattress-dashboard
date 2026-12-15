@@ -78,17 +78,14 @@ class InventorySecurityAuditReservationTest extends TestCase
                     'inventory.warehouses.store'
                 ),
                 [
-                    'name' =>
-                        'Main Warehouse',
+                    'name' => 'Main Warehouse',
 
-                    'code' =>
-                        'MAIN',
+                    'code' => 'MAIN',
 
-                    'is_default' =>
-                        true,
+                    'is_default' => true,
                 ]
             )
-            ->assertCreated();
+                ->assertCreated();
 
         $warehouseId =
             $warehouseResponse
@@ -97,17 +94,13 @@ class InventorySecurityAuditReservationTest extends TestCase
         $this->assertDatabaseHas(
             'audit_logs',
             [
-                'user_id' =>
-                    $admin->id,
+                'user_id' => $admin->id,
 
-                'event' =>
-                    'created',
+                'event' => 'created',
 
-                'auditable_type' =>
-                    Warehouse::class,
+                'auditable_type' => Warehouse::class,
 
-                'auditable_id' =>
-                    $warehouseId,
+                'auditable_id' => $warehouseId,
             ]
         );
 
@@ -118,109 +111,78 @@ class InventorySecurityAuditReservationTest extends TestCase
         */
 
         $brand = Brand::create([
-            'name' =>
-                'Test Brand',
+            'name' => 'Test Brand',
 
-            'name_en' =>
-                'Test Brand',
+            'name_en' => 'Test Brand',
 
-            'is_active' =>
-                true,
+            'is_active' => true,
         ]);
 
         $category = Category::create([
-            'name' =>
-                'مراتب',
+            'name' => 'مراتب',
 
-            'slug' =>
-                'security-test-mattresses',
+            'slug' => 'security-test-mattresses',
 
-            'sort_order' =>
-                1,
+            'sort_order' => 1,
 
-            'is_active' =>
-                true,
+            'is_active' => true,
         ]);
 
         $product = Product::create([
-            'brand_id' =>
-                $brand->id,
+            'brand_id' => $brand->id,
 
-            'category_id' =>
-                $category->id,
+            'category_id' => $category->id,
 
-            'name' =>
-                'Medical',
+            'name' => 'Medical',
 
-            'unit' =>
-                'piece',
+            'unit' => 'piece',
 
-            'is_active' =>
-                true,
+            'is_active' => true,
         ]);
 
         $variant =
             ProductVariant::create([
-                'product_id' =>
-                    $product->id,
+                'product_id' => $product->id,
 
-                'name' =>
-                    '30 CM 2S',
+                'name' => '30 CM 2S',
 
-                'thickness_cm' =>
-                    30,
+                'thickness_cm' => 30,
 
-                'specification' =>
-                    '2S',
+                'specification' => '2S',
 
-                'sort_order' =>
-                    1,
+                'sort_order' => 1,
 
-                'is_active' =>
-                    true,
+                'is_active' => true,
             ]);
 
         $sku = ProductSku::create([
-            'product_variant_id' =>
-                $variant->id,
+            'product_variant_id' => $variant->id,
 
-            'sku' =>
-                'SEC-TEST-160X200',
+            'sku' => 'SEC-TEST-160X200',
 
-            'width_cm' =>
-                160,
+            'width_cm' => 160,
 
-            'length_cm' =>
-                200,
+            'length_cm' => 200,
 
-            'size_label' =>
-                '160*200',
+            'size_label' => '160*200',
 
-            'sort_order' =>
-                1,
+            'sort_order' => 1,
 
-            'is_active' =>
-                true,
+            'is_active' => true,
         ]);
 
         WarehouseStock::create([
-            'warehouse_id' =>
-                $warehouseId,
+            'warehouse_id' => $warehouseId,
 
-            'product_sku_id' =>
-                $sku->id,
+            'product_sku_id' => $sku->id,
 
-            'quantity' =>
-                10,
+            'quantity' => 10,
 
-            'reserved_quantity' =>
-                0,
+            'reserved_quantity' => 0,
 
-            'minimum_stock' =>
-                0,
+            'minimum_stock' => 0,
 
-            'average_cost' =>
-                100,
+            'average_cost' => 100,
         ]);
 
         /*
@@ -235,28 +197,23 @@ class InventorySecurityAuditReservationTest extends TestCase
                     'inventory.sales.store'
                 ),
                 [
-                    'warehouse_id' =>
-                        $warehouseId,
+                    'warehouse_id' => $warehouseId,
 
-                    'sale_date' =>
-                        now()
-                            ->toDateString(),
+                    'sale_date' => now()
+                        ->toDateString(),
 
                     'items' => [
                         [
-                            'product_sku_id' =>
-                                $sku->id,
+                            'product_sku_id' => $sku->id,
 
-                            'quantity' =>
-                                3,
+                            'quantity' => 3,
 
-                            'unit_price' =>
-                                150,
+                            'unit_price' => 150,
                         ],
                     ],
                 ]
             )
-            ->assertCreated();
+                ->assertCreated();
 
         $saleId =
             $saleResponse
@@ -282,11 +239,9 @@ class InventorySecurityAuditReservationTest extends TestCase
 
         $stock =
             WarehouseStock::where([
-                'warehouse_id' =>
-                    $warehouseId,
+                'warehouse_id' => $warehouseId,
 
-                'product_sku_id' =>
-                    $sku->id,
+                'product_sku_id' => $sku->id,
             ])->firstOrFail();
 
         $this->assertSame(
@@ -332,14 +287,11 @@ class InventorySecurityAuditReservationTest extends TestCase
         $this->assertSame(
             1,
             StockMovement::where([
-                'movement_type' =>
-                    'sale',
+                'movement_type' => 'sale',
 
-                'reference_type' =>
-                    Sale::class,
+                'reference_type' => Sale::class,
 
-                'reference_id' =>
-                    $saleId,
+                'reference_id' => $saleId,
             ])->count()
         );
 
@@ -351,42 +303,31 @@ class InventorySecurityAuditReservationTest extends TestCase
 
         $saleTwo =
             Sale::create([
-                'sale_number' =>
-                    'RES-TEST-002',
+                'sale_number' => 'RES-TEST-002',
 
-                'warehouse_id' =>
-                    $warehouseId,
+                'warehouse_id' => $warehouseId,
 
-                'user_id' =>
-                    $admin->id,
+                'user_id' => $admin->id,
 
-                'status' =>
-                    'draft',
+                'status' => 'draft',
 
-                'sale_date' =>
-                    now()->toDateString(),
+                'sale_date' => now()->toDateString(),
 
-                'subtotal' =>
-                    300,
+                'subtotal' => 300,
 
-                'total_amount' =>
-                    300,
+                'total_amount' => 300,
             ]);
 
         $saleTwo
             ->items()
             ->create([
-                'product_sku_id' =>
-                    $sku->id,
+                'product_sku_id' => $sku->id,
 
-                'quantity' =>
-                    2,
+                'quantity' => 2,
 
-                'unit_price' =>
-                    150,
+                'unit_price' => 150,
 
-                'line_total' =>
-                    300,
+                'line_total' => 300,
             ]);
 
         $this->postJson(

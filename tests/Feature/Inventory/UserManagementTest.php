@@ -5,6 +5,7 @@ namespace Tests\Feature\Inventory;
 use App\Livewire\Inventory\Users\UsersIndex;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Observers\AuditObserver;
 use App\Services\Inventory\UserManagementService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -382,7 +383,7 @@ class UserManagementTest extends TestCase
         }
 
         // Also verify AuditObserver strips two_factor_* attributes if present on a model.
-        $synthetic = new User();
+        $synthetic = new User;
         $synthetic->setRawAttributes([
             'id' => 9999,
             'name' => 'TwoFactor User',
@@ -394,7 +395,7 @@ class UserManagementTest extends TestCase
             'two_factor_confirmed_at' => '2026-01-01 00:00:00',
         ], true);
 
-        $observer = new \App\Observers\AuditObserver();
+        $observer = new AuditObserver;
         $observer->created($synthetic);
 
         $synthetic->name = 'TwoFactor User Updated';

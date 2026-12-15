@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductLine;
 use App\Models\ProductSku;
 use App\Models\ProductVariant;
+use App\Models\Size;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -35,9 +36,9 @@ class CatalogSeeder extends Seeder
         $priceList = $line->priceList;
 
         if (
-            !$priceList ||
-            !$priceList->brand ||
-            !$priceList->category
+            ! $priceList ||
+            ! $priceList->brand ||
+            ! $priceList->category
         ) {
             throw new \RuntimeException(
                 "Invalid ProductLine relationships: {$line->id}"
@@ -82,6 +83,7 @@ class CatalogSeeder extends Seeder
             [
                 'thickness_cm' => $line->thickness_cm,
                 'specification' => $specification,
+                'custom_meter_price' => $line->custom_meter_price,
                 'description' => $line->description,
                 'sort_order' => $line->sort_order,
                 'is_active' => (bool) $line->is_active,
@@ -98,8 +100,7 @@ class CatalogSeeder extends Seeder
 
         foreach ($line->prices as $legacyPrice) {
             foreach (
-                $this->expandSize($legacyPrice->size)
-                as $physicalSize
+                $this->expandSize($legacyPrice->size) as $physicalSize
             ) {
                 $skuCode = $this->makeSku(
                     brandName: $priceList->brand->name_en,
@@ -142,6 +143,9 @@ class CatalogSeeder extends Seeder
     |--------------------------------------------------------------------------
     */
 
+    /**
+     * @return array{0: string, 1: string, 2: ?string}
+     */
     private function resolveIdentity(ProductLine $line): array
     {
         $originalName = trim($line->name);
@@ -182,7 +186,7 @@ class CatalogSeeder extends Seeder
          */
 
         if (
-            !$specification &&
+            ! $specification &&
             is_string($line->description) &&
             preg_match(
                 '/^\s*([12]S)\s*$/i',
@@ -295,9 +299,12 @@ class CatalogSeeder extends Seeder
     |--------------------------------------------------------------------------
     */
 
-    private function expandSize($size): array
+    /**
+     * @return array<int, array{label: string, width_cm: float|null, length_cm: float|null}>
+     */
+    private function expandSize(?Size $size): array
     {
-        if (!$size) {
+        if (! $size) {
             return [[
                 'label' => 'بدون مقاس',
                 'width_cm' => null,
@@ -351,24 +358,23 @@ class CatalogSeeder extends Seeder
                     $lengthPart = '200';
                 }
 
-                if (!is_numeric($lengthPart)) {
+                if (! is_numeric($lengthPart)) {
                     continue;
                 }
 
                 $length = (float) $lengthPart;
 
                 $result[] = [
-                    'label' =>
-                        $this->formatNumber($width)
-                        . '*'
-                        . $this->formatNumber($length),
+                    'label' => $this->formatNumber($width)
+                        .'*'
+                        .$this->formatNumber($length),
 
                     'width_cm' => $width,
                     'length_cm' => $length,
                 ];
             }
 
-            if (!empty($result)) {
+            if (! empty($result)) {
                 return $result;
             }
         }
@@ -390,10 +396,9 @@ class CatalogSeeder extends Seeder
             $length = (float) $matches[2];
 
             return [[
-                'label' =>
-                    $this->formatNumber($width)
-                    . '*'
-                    . $this->formatNumber($length),
+                'label' => $this->formatNumber($width)
+                    .'*'
+                    .$this->formatNumber($length),
 
                 'width_cm' => $width,
                 'length_cm' => $length,
@@ -435,12 +440,10 @@ class CatalogSeeder extends Seeder
         ) {
             return [[
                 'label' => $label,
-                'width_cm' =>
-                    $size->width_cm !== null
+                'width_cm' => $size->width_cm !== null
                         ? (float) $size->width_cm
                         : null,
-                'length_cm' =>
-                    $size->length_cm !== null
+                'length_cm' => $size->length_cm !== null
                         ? (float) $size->length_cm
                         : null,
             ]];

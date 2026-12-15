@@ -234,6 +234,10 @@ class BedJanssenMiltonBlanketsToppersSeeder extends Seeder
         return $priceList;
     }
 
+    /**
+     * @param  array<int, array<string, mixed>>  $columns
+     * @param  array<int, string>  $sizeLabels
+     */
     private function seedMatrix(
         PriceList $priceList,
         array $columns,
